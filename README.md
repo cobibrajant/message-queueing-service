@@ -21,17 +21,6 @@ Interfejs: `Connect(int clientId)` · `SendMessage(int clientId, int priority, v
 - Lazar Mitrović, PR 54/2022
 - Aleksa Kulić, PR 155/2022
 
-## Build
-
-Visual Studio 2026, otvoriti `MQS.slnx` (konfiguracija **x64**, Debug ili Release). Iz komandne linije:
-
-```powershell
-& "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\amd64\MSBuild.exe" MQS.slnx -p:Configuration=Release -p:Platform=x64 -m
-```
-
-Izlaz: `x64\<Konfiguracija>\` (ignorisano u gitu). Projekti: dve statičke biblioteke (`Common`, `ClientLib`) i šest
-Console aplikacija; svi linkuju `ws2_32.lib`, bez STL-a i bez precompiled header-a.
-
 ## Struktura repozitorijuma
 
 `MQS.slnx` u korenu sadrži sve projekte:
