@@ -1,0 +1,14 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ClientLib/ClientLib.vcxproj" Id="85b6d573-7117-4a89-a517-7d9ed24f57b4" />
+  <Project Path="Common/Common.vcxproj" Id="3d0f6917-b5ae-48ae-b32a-f12567a0216b" />
+  <Project Path="ReceiverClient/ReceiverClient.vcxproj" Id="c8cb0105-61e2-44c0-8844-f764ccb2d682" />
+  <Project Path="SenderClient/SenderClient.vcxproj" Id="9669e47d-412e-440e-8744-46efcce1b4d0" />
+  <Project Path="Service1/Service1.vcxproj" Id="28d0a9dd-bc39-47f9-91c5-117d298b94ee" />
+  <Project Path="Service2/Service2.vcxproj" Id="2e8fe270-e5cf-45de-8b10-001b50ac7c97" />
+  <Project Path="StressTests/StressTests.vcxproj" Id="a14e22ba-b4e8-4026-b509-a7127aba3a28" />
+  <Project Path="Tests/Tests.vcxproj" Id="635db867-5d60-45ed-88bf-a8a7f8624592" />
+</Solution>

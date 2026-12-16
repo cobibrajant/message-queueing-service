@@ -1,0 +1,2 @@
+# Normalize line endings (team members on Windows may have different core.autocrlf)
+* text=auto
