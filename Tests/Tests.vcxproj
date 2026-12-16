@@ -152,7 +152,12 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="TestFramework.h" />
+    <ClInclude Include="QueueTests.h" />
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="Tests.cpp" />
+    <ClCompile Include="QueueTests.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

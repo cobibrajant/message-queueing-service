@@ -1,15 +1,12 @@
 #pragma once
 
-/**
- * @file Constants.h
- * @brief Zajedničke konstante protokola i servisa (koriste ih Servis 1, Servis 2 i klijentska biblioteka).
- */
-
-/** Broj prioriteta; 0 je najviši, NUM_PRIO - 1 najniži. */
+/** Broj prioriteta; 0 je najviši. */
 #define NUM_PRIO 4
 
-/** Najveća dozvoljena veličina podataka jedne poruke u bajtovima. */
+/** Najveća veličina podataka jedne poruke u bajtovima. */
 #define MAX_MSG_SIZE 4096
 
-/** Veličina fiksnog zaglavlja poruke na žici: clientId(4) + priority(4) + size(4) + waitUs(8). */
+/** Veličina zaglavlja na žici: clientId(4) + priority(4) + size(4) + waitUs(8). */
 #define HDR_SIZE 20
+
+static_assert(HDR_SIZE == 4 + 4 + 4 + 8, "HDR_SIZE mora da odgovara zaglavlju: 3 x int32 + uint64");

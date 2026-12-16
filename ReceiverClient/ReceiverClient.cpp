@@ -1,8 +1,3 @@
-/**
- * @file ReceiverClient.cpp
- * @brief ReceiverClient — ulazna tačka (zasad samo kostur).
- */
-
 #include <stdio.h>
 
 int main()

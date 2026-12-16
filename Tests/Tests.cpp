@@ -1,12 +1,14 @@
-/**
- * @file Tests.cpp
- * @brief Tests — ulazna tačka (zasad samo kostur).
- */
+#include "TestFramework.h"
+#include "QueueTests.h"
 
-#include <stdio.h>
+int g_testsRun = 0;
+int g_testsFailed = 0;
+int g_failedChecks = 0;
 
 int main()
 {
-    printf("Tests\n");
-    return 0;
+    RunQueueTests();
+
+    printf("\nTestova: %d, palo: %d\n", g_testsRun, g_testsFailed);
+    return g_testsFailed == 0 ? 0 : 1;
 }

@@ -39,24 +39,26 @@ Interfejs: `Connect(int clientId)` · `SendMessage(int clientId, int priority, v
 
 ## To-do
 
+Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLAUDE.md`, §13). Štikliraj samo svoje stavke.
+
 ### 1. Zajednička biblioteka (`Common`)
-- [x] `Constants.h`: `NUM_PRIO=4`, `MAX_MSG_SIZE=4096`, `HDR_SIZE=20`
-- [ ] Podrazumevani kvantumi (4000/2000/1000/500) i kapaciteti redova u `Constants.h`
-- [ ] `Message` struktura
-- [ ] `Queue` — kružni bafer + `CRITICAL_SECTION` + `semFree`
-  - [ ] `enqueue` / `dequeue` / `isEmpty` / `count`, wrap-around
-  - [ ] Unit testovi: prazan red, pun red, wrap-around, redosled (FIFO), više niti
-- [ ] `HashMap` — ulančavanje + `CRITICAL_SECTION`
+- [x] **[L+A]** `Constants.h`: `NUM_PRIO=4`, `MAX_MSG_SIZE=4096`, `HDR_SIZE=20`
+- [ ] **[L]** Podrazumevani kvantumi (4000/2000/1000/500) i kapaciteti redova u `Constants.h`
+- [x] **[L]** `Message` struktura
+- [x] **[L]** `Queue` — kružni bafer + `CRITICAL_SECTION` + `semFree`
+  - [x] `enqueue` / `dequeue` / `isEmpty` / `count`, wrap-around (+ `QueueReserveSlot`, `QueueDequeueIfFits` za DRR)
+  - [x] Unit testovi: prazan red, pun red, wrap-around, redosled (FIFO), više niti (11 testova, Debug i Release prolaze)
+- [ ] **[A]** `HashMap` — ulančavanje + `CRITICAL_SECTION`
   - [ ] `insert` / `lookup` / `remove`, kolizije
   - [ ] Unit testovi: duplikat ključa, nepostojeći ključ, uklanjanje, kolizije, više niti
-- [ ] FIFO red za Servis 2 (CS + semafor) ili reuse `Queue`
-- [ ] Protokol: serijalizacija zaglavlja polje po polje u `char[20]`, big-endian, `put64/get64`
+- [ ] **[A]** FIFO red za Servis 2 (CS + semafor) ili reuse `Queue`
+- [ ] **[L]** Protokol: serijalizacija zaglavlja polje po polje u `char[20]`, big-endian, `put64/get64`
   - [ ] Unit test: round-trip zaglavlja (uklj. granične vrednosti `waitUs`)
-- [ ] Mreža: `WSAStartup/Cleanup` wrapper, `sendAll`, `recvAll`, listen/connect helperi, bezbedno zatvaranje (`shutdown` + `closesocket`)
-- [ ] Tajming: QPC + `usSince` bez prekoračenja (`d/f*10^6 + (d%f)*10^6/f`)
-- [ ] Svi javni API-ji dokumentovani (Doxygen komentari u `.h`)
+- [ ] **[A]** Mreža: `WSAStartup/Cleanup` wrapper, `sendAll`, `recvAll`, listen/connect helperi, bezbedno zatvaranje (`shutdown` + `closesocket`)
+- [ ] **[L]** Tajming: QPC + `usSince` bez prekoračenja (`d/f*10^6 + (d%f)*10^6/f`)
+- [ ] **[L+A]** Svi javni API-ji dokumentovani (kratak komentar u `.h`)
 
-### 2. Servis 1 (pošiljalac, Računar 1)
+### 2. Servis 1 (pošiljalac, Računar 1) — **[L]**
 - [ ] Prihvatna nit TS1 (`listen/accept`), registracija klijenata u `HashMap<clientId, ClientInfo>`
 - [ ] Nit prijema po klijentu: `recvAll` zaglavlja → validacija (`size ∈ [1,4096]`, `priority ∈ [0,3]`) → `malloc` → `recvAll` podataka → `tEnqueue = QPC()` → `enqueue`
 - [ ] Nevalidno zaglavlje → poruka se ne prima, veza sa klijentom se zatvara
@@ -70,7 +72,7 @@ Interfejs: `Connect(int clientId)` · `SendMessage(int clientId, int priority, v
 - [ ] Argumenti komandne linije: portovi, adresa Servisa 2, `RATE`, kvantumi, kapacitet reda
 - [ ] Graceful shutdown (vidi §6)
 
-### 3. Servis 2 (primalac, Računar 2)
+### 3. Servis 2 (primalac, Računar 2) — **[A]**
 - [ ] TA: prihvat primalaca (`Connect` od A', B'), `HashMap<clientId, Receiver>`
 - [ ] TR: `accept` od Servisa 1, `recvAll` + framing, enqueue u FIFO; na grešku/0 usred poruke odbaciti parcijalnu poruku, `closesocket`, nazad na `accept`
 - [ ] TI: dequeue iz FIFO-a, `lookup`, `enqueue` u `outQ` bez čekanja
@@ -80,7 +82,7 @@ Interfejs: `Connect(int clientId)` · `SendMessage(int clientId, int priority, v
 - [ ] Brojači `dropUnknown` / `dropSlow` vidljivi u ispisu/logu
 - [ ] Graceful shutdown (vidi §6)
 
-### 4. Klijenti
+### 4. Klijenti — **[A]**
 - [ ] `Connect(int clientId)` u `ClientLib`
 - [ ] `SendMessage(...)` — greška za `size ≤ 0`, `size > 4096` i nevalidan prioritet
 - [ ] Prijem poruka na strani primaoca (funkcija u biblioteci)
@@ -88,45 +90,46 @@ Interfejs: `Connect(int clientId)` · `SendMessage(int clientId, int priority, v
 - [ ] `ReceiverClient`: ispis `p, wait [ms]` (`waitUs / 1000.0`), opciono upis `(p, waitUs, size)` u CSV
 
 ### 5. Testiranje
-- [ ] Funkcionalni test — mali broj poruka (ispravnost, redosled, ispis `p` i `wait`)
-- [ ] Funkcionalni test — veliki broj poruka (~10.000), provera da nijedna poruka nije izgubljena
-- [ ] Test: poruka veća od kvantuma (4096 B u Redu 3 → 9 krugova)
-- [ ] Test: nevalidno zaglavlje (`size`, `priority`) zatvara vezu
-- [ ] Test: nepoznat primalac (drop), spor primalac (ne blokira ostale)
-- [ ] Test: prekid veze Servis 1 ↔ Servis 2, reconnect, bez gubitka poruka
-- [ ] Test: zaustavljanje servisa tokom opterećenja
-- [ ] **Stress test 1** — prosečno kašnjenje po prioritetu kad su svi redovi puni (4 klijenta × 500 B, kapacitet 100, `RATE = 50 000 B/s`, 60 s, prvih 10 s se odbacuje)
-- [ ] **Stress test 2** — uticaj veličine kvantuma (K1 4000/2000/1000/500, K2 4×1000, K3 8000/500/500/500, K4 = K1 sa porukama 100–4096 B)
-- [ ] Upoređeno izmereno kašnjenje sa očekivanim (K1: 1,9 / 3,8 / 7,5 / 15 s; K2: 4 s; K3: 1,2 / 19 / 19 / 19 s)
-- [ ] Tokom testova praćeno: CPU, memorija, mrežno opterećenje, broj niti, context switch/s
-- [ ] Rezultati sačuvani i obrađeni (tabele, dijagrami) u `docs/results/`
+- [ ] **[L+A]** Funkcionalni test — mali broj poruka (ispravnost, redosled, ispis `p` i `wait`)
+- [ ] **[L+A]** Funkcionalni test — veliki broj poruka (~10.000), provera da nijedna poruka nije izgubljena
+- [ ] **[L]** Test: poruka veća od kvantuma (4096 B u Redu 3 → 9 krugova)
+- [ ] **[L]** Test: nevalidno zaglavlje (`size`, `priority`) zatvara vezu
+- [ ] **[A]** Test: nepoznat primalac (drop), spor primalac (ne blokira ostale)
+- [ ] **[L+A]** Test: prekid veze Servis 1 ↔ Servis 2, reconnect, bez gubitka poruka
+- [ ] **[L+A]** Test: zaustavljanje servisa tokom opterećenja
+- [ ] **[L+A]** **Stress test 1** — prosečno kašnjenje po prioritetu kad su svi redovi puni (4 klijenta × 500 B, kapacitet 100, `RATE = 50 000 B/s`, 60 s, prvih 10 s se odbacuje)
+- [ ] **[L+A]** **Stress test 2** — uticaj veličine kvantuma (K1 4000/2000/1000/500, K2 4×1000, K3 8000/500/500/500, K4 = K1 sa porukama 100–4096 B)
+- [ ] **[L]** Upoređeno izmereno kašnjenje sa očekivanim (K1: 1,9 / 3,8 / 7,5 / 15 s; K2: 4 s; K3: 1,2 / 19 / 19 / 19 s)
+- [ ] **[L+A]** Tokom testova praćeno: CPU, memorija, mrežno opterećenje, broj niti, context switch/s
+- [ ] **[L]** Rezultati sačuvani i obrađeni (tabele, dijagrami) u `docs/results/`
 
 ### 6. Graceful shutdown i resursi
-- [ ] `hStopEvent` — sve niti same izlaze iz petlji (`WaitForMultipleObjects`)
-- [ ] `shutdown()` + `closesocket()` svih soketa (odblokira `recv`/`accept`)
-- [ ] `free()` poruka zaostalih u redovima i `outQ`
-- [ ] `CloseHandle()` za niti, semafore i evente; `WSACleanup()`
-- [ ] **UMDH** izveštaj — dokaz da nema curenja memorije (priložiti u arhivi)
-- [ ] **Performance counters** — handle count, thread count, private bytes stabilni (nema curenja handle-ova)
+- [ ] **[L+A]** `hStopEvent` — sve niti same izlaze iz petlji (`WaitForMultipleObjects`)
+- [ ] **[L+A]** `shutdown()` + `closesocket()` svih soketa (odblokira `recv`/`accept`)
+- [ ] **[L+A]** `free()` poruka zaostalih u redovima i `outQ`
+- [ ] **[L+A]** `CloseHandle()` za niti, semafore i evente; `WSACleanup()`
+- [ ] **[L+A]** **UMDH** izveštaj (Lazar: Servis 1, Aleksa: Servis 2) — dokaz da nema curenja memorije (priložiti u arhivi)
+- [ ] **[L+A]** **Performance counters** — handle count, thread count, private bytes stabilni (nema curenja handle-ova)
 
 ### 7. Alati i analiza
-- [ ] **VS Profiler** — snimak i zaključci (CPU hot-spotovi)
-- [ ] **PerfView**
-- [ ] **WinDbg**
-- [ ] Testiranje na **dva računara** (ne samo `localhost`)
+- [ ] **[L]** **VS Profiler** — snimak i zaključci (CPU hot-spotovi)
+- [ ] **[A]** **PerfView**
+- [ ] **[A]** **WinDbg**
+- [ ] **[L+A]** Testiranje na **dva računara** (ne samo `localhost`)
 
 ### 8. Dokumentacija (pdf / docx / ppt)
-- [ ] **Uvod** — opis problema, ciljevi zadatka
-- [ ] **Dizajn** — dijagram komponenti, opis rešenja, razlozi zbog kojih je dizajn takav (DRR, backpressure, event umesto semafora, per-klijent `outQ`, reconnect…)
-- [ ] **Strukture podataka** — razlozi izbora, semantika polja
-- [ ] **Rezultati testiranja** — opis i obrazloženje testova, tabele/dijagrami
-- [ ] **Zaključak** — zaključci iz rezultata, zašto su rezultati bolji/lošiji od očekivanih
-- [ ] **Potencijalna unapređenja** — predlozi i razlozi
+- [ ] **[L]** **Uvod** — opis problema, ciljevi zadatka
+- [ ] **[L]** **Dizajn** — dijagram komponenti, opis rešenja, razlozi zbog kojih je dizajn takav (DRR, backpressure, event umesto semafora, per-klijent `outQ`, reconnect…)
+- [ ] **[A]** **Strukture podataka** — razlozi izbora, semantika polja
+- [ ] **[L]** **Rezultati testiranja** — opis i obrazloženje testova, tabele/dijagrami
+- [ ] **[A]** **Zaključak** — zaključci iz rezultata, zašto su rezultati bolji/lošiji od očekivanih
+- [ ] **[A]** **Potencijalna unapređenja** — predlozi i razlozi
 
-### 9. Clean code
+### 9. Clean code — **[L+A]** (svako za svoj kod)
 - [ ] Odvojeni `.h` i `.cpp` fajlovi
 - [ ] Sve metode dokumentovane
 - [ ] Zajednički delovi izdvojeni u biblioteke (`Common`, `ClientLib`)
 - [ ] **Nigde se ne koristi STL** (provera: `grep` za `std::`, `<vector>`, `<queue>`, `<map>`, `<string>`, `<thread>`, `<mutex>`, `<atomic>`)
 - [ ] Nema magičnih brojeva (sve u `Constants.h` / argumentima)
 - [ ] Build bez upozorenja (x64, Debug i Release)
+- [ ] **[L+A]** CI za clean code (GitHub Actions): `scripts/check-clean-code.ps1` + `scripts/ci-build.ps1` napisani i prolaze lokalno; štiklirati kad prvo pokretanje na GitHub-u bude zeleno

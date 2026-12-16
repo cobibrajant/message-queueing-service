@@ -1,0 +1,20 @@
+name: Clean code
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  clean-code:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Provere koda (STL, .h/.cpp, komentari, biblioteke, duplikati, magicni brojevi)
+        shell: pwsh
+        run: ./scripts/check-clean-code.ps1
+
+      - name: Build bez upozorenja i unit testovi (x64 Debug i Release)
+        shell: pwsh
+        run: ./scripts/ci-build.ps1

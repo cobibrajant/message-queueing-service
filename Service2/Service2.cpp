@@ -1,8 +1,3 @@
-/**
- * @file Service2.cpp
- * @brief Service2 — ulazna tačka (zasad samo kostur).
- */
-
 #include <stdio.h>
 
 int main()

@@ -1,8 +1,3 @@
-/**
- * @file ClientLib.cpp
- * @brief Implementacija klijentske biblioteke (zasad samo kostur).
- */
-
 #include "ClientLib.h"
 
 int Connect(int clientId)
