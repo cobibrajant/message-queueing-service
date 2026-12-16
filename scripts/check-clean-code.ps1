@@ -1,4 +1,4 @@
-# Provere "clean code" (README, sekcija 9). Pokretanje iz bilo kog foldera:  ./scripts/check-clean-code.ps1
+# Provere "clean code" (README, napomena o clean code). Pokretanje iz bilo kog foldera:  ./scripts/check-clean-code.ps1
 # Izlaz: 0 = sve u redu, 1 = bar jedna provera nije prosla. Poruke su u GitHub Actions formatu (::error / ::warning).
 
 $ErrorActionPreference = 'Stop'

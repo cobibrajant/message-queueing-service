@@ -125,11 +125,15 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 - [ ] **[A]** **Zaključak** — zaključci iz rezultata, zašto su rezultati bolji/lošiji od očekivanih
 - [ ] **[A]** **Potencijalna unapređenja** — predlozi i razlozi
 
-### 9. Clean code — **[L+A]** (svako za svoj kod)
-- [ ] Odvojeni `.h` i `.cpp` fajlovi
-- [ ] Sve metode dokumentovane
-- [ ] Zajednički delovi izdvojeni u biblioteke (`Common`, `ClientLib`)
-- [ ] **Nigde se ne koristi STL** (provera: `grep` za `std::`, `<vector>`, `<queue>`, `<map>`, `<string>`, `<thread>`, `<mutex>`, `<atomic>`)
-- [ ] Nema magičnih brojeva (sve u `Constants.h` / argumentima)
-- [ ] Build bez upozorenja (x64, Debug i Release)
-- [ ] **[L+A]** CI za clean code (GitHub Actions): `scripts/check-clean-code.ps1` + `scripts/ci-build.ps1` napisani i prolaze lokalno; štiklirati kad prvo pokretanje na GitHub-u bude zeleno
+---
+
+## Napomena: clean code
+
+Važi za sav kod u repou i proverava se automatski (GitHub Actions, `scripts/check-clean-code.ps1` i `scripts/ci-build.ps1`; isto se pokreće lokalno iz PowerShell-a):
+
+- odvojeni `.h` i `.cpp` fajlovi;
+- svaka funkcija i tip u `.h` ima komentar;
+- zajednički delovi su u bibliotekama (`Common`, `ClientLib`), ne dupliraju se po servisima;
+- nigde se ne koristi STL (strukture podataka su sopstvene);
+- bez magičnih brojeva — konstante u `Constants.h` ili argumenti komandne linije (CI samo upozorava);
+- build x64 Debug i Release bez upozorenja, unit testovi prolaze.
