@@ -150,9 +150,13 @@
     <ClInclude Include="Constants.h" />
     <ClInclude Include="Message.h" />
     <ClInclude Include="Queue.h" />
+    <ClInclude Include="HashMap.h" />
+    <ClInclude Include="NetUtil.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Queue.cpp" />
+    <ClCompile Include="HashMap.cpp" />
+    <ClCompile Include="NetUtil.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

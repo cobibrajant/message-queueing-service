@@ -48,13 +48,14 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 - [x] **[L]** `Queue` — kružni bafer + `CRITICAL_SECTION` + `semFree`
   - [x] `enqueue` / `dequeue` / `isEmpty` / `count`, wrap-around (+ `QueueReserveSlot`, `QueueDequeueIfFits` za DRR)
   - [x] Unit testovi: prazan red, pun red, wrap-around, redosled (FIFO), više niti (11 testova, Debug i Release prolaze)
-- [ ] **[A]** `HashMap` — ulančavanje + `CRITICAL_SECTION`
-  - [ ] `insert` / `lookup` / `remove`, kolizije
-  - [ ] Unit testovi: duplikat ključa, nepostojeći ključ, uklanjanje, kolizije, više niti
+- [x] **[A]** `HashMap` — ulančavanje + `CRITICAL_SECTION`
+  - [x] `insert` / `lookup` / `remove`, kolizije (+ `HashMapLock/Unlock` za atomaran lookup + upotrebu vrednosti)
+  - [x] Unit testovi: duplikat ključa, nepostojeći ključ, uklanjanje, kolizije, više niti (11 testova, Debug i Release prolaze)
 - [ ] **[A]** FIFO red za Servis 2 (CS + semafor) ili reuse `Queue`
 - [ ] **[L]** Protokol: serijalizacija zaglavlja polje po polje u `char[20]`, big-endian, `put64/get64`
   - [ ] Unit test: round-trip zaglavlja (uklj. granične vrednosti `waitUs`)
-- [ ] **[A]** Mreža: `WSAStartup/Cleanup` wrapper, `sendAll`, `recvAll`, listen/connect helperi, bezbedno zatvaranje (`shutdown` + `closesocket`)
+- [x] **[A]** Mreža: `WSAStartup/Cleanup` wrapper, `sendAll`, `recvAll`, listen/connect helperi, bezbedno zatvaranje (`shutdown` + `closesocket`)
+  - [x] Testovi preko loopback-a: razmena u oba smera, fragmentisana poruka, 4 MB prenos, prekid veze usred poruke, `NetClose` odblokira `recv`, odbijena konekcija, zauzet port (9 testova)
 - [ ] **[L]** Tajming: QPC + `usSince` bez prekoračenja (`d/f*10^6 + (d%f)*10^6/f`)
 - [ ] **[L+A]** Svi javni API-ji dokumentovani (kratak komentar u `.h`)
 

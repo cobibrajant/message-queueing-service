@@ -21,12 +21,24 @@
     <ClInclude Include="QueueTests.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="HashMapTests.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="NetUtilTests.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Tests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="QueueTests.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="HashMapTests.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="NetUtilTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

@@ -154,10 +154,14 @@
   <ItemGroup>
     <ClInclude Include="TestFramework.h" />
     <ClInclude Include="QueueTests.h" />
+    <ClInclude Include="HashMapTests.h" />
+    <ClInclude Include="NetUtilTests.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Tests.cpp" />
     <ClCompile Include="QueueTests.cpp" />
+    <ClCompile Include="HashMapTests.cpp" />
+    <ClCompile Include="NetUtilTests.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
