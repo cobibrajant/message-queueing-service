@@ -344,5 +344,6 @@ Cilj: da Servis 1 i Servis 2 mogu paralelno da se razvijaju čim se objave **dek
   `Tests/Tests.vcxproj(.filters)` (oboje dodajemo fajlove — pre izmene `git pull --rebase`, i commit odmah), `README.md`
   (štikliraš samo svoje `[L]`/`[A]` stavke), `CLAUDE.md` (menja se samo uz dogovor i obaveštenje).
 - `MQS.slnx` se ne menja (projekti su već svi u njemu).
-- Kratke grane `lazar/<tema>` i `aleksa/<tema>`, merge u `main` kad build (0 upozorenja) i testovi prolaze; pre merge-a
+- Kratke grane, **nazvane po tome šta uvode** (ne po osobi): `feature/<šta-uvodi>` (npr. `feature/protokol-timing`),
+  `fix/<šta-popravlja>` za ispravke. Merge u `main` kad build (0 upozorenja) i testovi prolaze; pre merge-a
   `git pull --rebase origin main`. Bez force push-a na `main` bez dogovora.
