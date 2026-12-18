@@ -247,15 +247,17 @@ docs/          dokumentacija (pdf/docx/ppt), dizajn, results/, umdh/
 
 ## 9. Otvorena pitanja (dizajn ih ne rešava — odluku doneti, upisati u dokumentaciju, pa ovde)
 
-1. **Handshake `Connect(clientId)`**: format prve poruke posle TCP konekcije (predlog: 4 B `htonl(clientId)`), i
-   odgovor servisa (OK/greška, npr. zauzet `clientId`).
+1. **REŠENO — handshake `Connect(clientId)`**: posle TCP konekcije klijent šalje `HELLO_SIZE` (4) bajta `htonl(clientId)`
+   (`HelloPack`), servis odgovara jednim bajtom: `HELLO_OK` (0) ili `HELLO_BUSY` (1, zatim zatvara vezu). Isto koriste
+   `ClientLib` i Servis 2 (TA). Implementirano na Servisu 1 (`Service1/Ingress.cpp`).
 2. **Prijem na strani primaoca**: interfejs navodi samo `Connect` i `SendMessage`; za A'/B' treba funkcija u
    klijentskoj biblioteci (npr. `ReceiveMessage` ili callback) — format poruke Servis 2 → klijent (predlog: isti
    20 B header + data).
-3. Da li Servis 1 proverava da `clientId` iz zaglavlja odgovara konekciji koja ga šalje (predlog: da, inače zatvori vezu).
-4. Duplikat `Connect` sa istim `clientId` (predlog: odbiti novi).
+3. **REŠENO**: Servis 1 proverava da `clientId` iz zaglavlja odgovara konekciji; ako ne, zatvara vezu.
+4. **REŠENO**: duplikat `Connect` sa istim `clientId` — novi se odbija (`HELLO_BUSY`).
 5. Portovi: Servis 2 ima **dva** prihvatna socketa (TA za klijente, TR za Servis 1).
-6. Podrazumevani kapacitet redova (stress test koristi 100; `outQ` primaoca ~64).
+6. Kapacitet redova Servisa 1 je `DEFAULT_QUEUE_CAPACITY` = 100 (`--capacity`); `outQ` primaoca ~64 još nije određen.
+   Podrazumevani port Servisa 1 za klijente: `DEFAULT_SERVICE1_PORT` = 5100 (`--port`).
 
 ## 10. Ocenjivanje (50 bodova + 10 kolokvijum) — šta mora da bude spremno
 
