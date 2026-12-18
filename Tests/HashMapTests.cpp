@@ -164,6 +164,36 @@ static void TestManyKeys()
     HashMapDestroy(&m);
 }
 
+struct VisitSums
+{
+    int count;
+    int keys;
+    int values;
+};
+
+static void SumVisitor(int key, void* value, void* context)
+{
+    VisitSums* s = (VisitSums*)context;
+    s->count++;
+    s->keys += key;
+    s->values += (int)(intptr_t)value;
+}
+
+static void TestForEachVisitsAll()
+{
+    HashMap m;
+    REQUIRE(HashMapInit(&m, 4));
+    VisitSums s = {};
+    HashMapForEach(&m, SumVisitor, &s);
+    CHECK(s.count == 0);                // prazna mapa
+
+    for (int k = 1; k <= 10; k++)       // 10 ključeva u 4 kofe: obilaze se i lanci
+        CHECK(HashMapInsert(&m, k, Val(k * 2)));
+    HashMapForEach(&m, SumVisitor, &s);
+    CHECK(s.count == 10 && s.keys == 55 && s.values == 110);
+    HashMapDestroy(&m);
+}
+
 static void TestDestroyFreesNodes()
 {
 #ifdef _DEBUG
@@ -314,6 +344,7 @@ void RunHashMapTests()
     RUN_TEST(TestCollisions);
     RUN_TEST(TestNegativeAndLargeKeys);
     RUN_TEST(TestManyKeys);
+    RUN_TEST(TestForEachVisitsAll);
     RUN_TEST(TestDestroyFreesNodes);
     RUN_TEST(TestConcurrentInsertRemove);
     RUN_TEST(TestExternalLock);

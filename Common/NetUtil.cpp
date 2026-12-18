@@ -76,6 +76,50 @@ SOCKET NetListen(unsigned short port)
     return s;
 }
 
+SOCKET NetAccept(SOCKET listener, HANDLE hStop)
+{
+    const DWORD ACCEPT_RETRY_MS = 100;
+    for (;;)
+    {
+        SOCKET s = accept(listener, NULL, NULL);
+        if (s != INVALID_SOCKET)
+            return s;
+
+        int err = WSAGetLastError();    // pre WaitForSingleObject, koji sme da promeni poslednju grešku
+        if (err == WSAENOTSOCK || err == WSAEINVAL || err == WSAEINTR || err == WSAEOPNOTSUPP || err == WSANOTINITIALISED)
+            return INVALID_SOCKET;      // listener je zatvoren ili neupotrebljiv
+
+        // prolazna greška (klijent je odustao, trenutno nema resursa): kratka pauza pa novi pokušaj
+        if (WaitForSingleObject(hStop, ACCEPT_RETRY_MS) == WAIT_OBJECT_0)
+            return INVALID_SOCKET;
+    }
+}
+
+unsigned short NetLocalPort(SOCKET s)
+{
+    sockaddr_in addr;
+    int len = sizeof(addr);
+    if (getsockname(s, (sockaddr*)&addr, &len) == SOCKET_ERROR)
+        return 0;
+    return ntohs(addr.sin_port);
+}
+
+bool NetPeerClosed(SOCKET s)
+{
+    fd_set readable;
+    FD_ZERO(&readable);
+    FD_SET(s, &readable);
+    timeval noWait = { 0, 0 };
+    int ready = select(0, &readable, NULL, NULL, &noWait);
+    if (ready == 0)
+        return false;       // nema ni podataka ni zatvaranja
+    if (ready == SOCKET_ERROR)
+        return true;
+
+    char c;
+    return recv(s, &c, 1, MSG_PEEK) <= 0;   // 0 = uredno zatvorena, SOCKET_ERROR = prekinuta
+}
+
 SOCKET NetConnect(const char* host, unsigned short port)
 {
     if (host == NULL)

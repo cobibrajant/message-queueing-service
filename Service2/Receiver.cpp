@@ -23,6 +23,8 @@ void ReceiverDestroy(Receiver* r)
     if (r == NULL)
         return;
     NetClose(r->socket);
+    if (r->hSendThread != NULL)
+        CloseHandle(r->hSendThread);
     FifoDestroy(&r->outQ);
     free(r);
 }
