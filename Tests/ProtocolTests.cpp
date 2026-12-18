@@ -54,6 +54,22 @@ static void TestFieldValidation()
     CHECK(!HeaderFieldsValid(0, MAX_MSG_SIZE + 1));
 }
 
+static void TestHello()
+{
+    const int ids[] = { 0, 1, -1, 0x01020304, INT_MAX };
+    for (int i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); i++)
+    {
+        char hello[HELLO_SIZE];
+        HelloPack(hello, ids[i]);
+        CHECK(HelloUnpack(hello) == ids[i]);
+    }
+
+    char hello[HELLO_SIZE];
+    HelloPack(hello, 0x01020304);
+    const unsigned char expected[HELLO_SIZE] = { 0x01, 0x02, 0x03, 0x04 };
+    CHECK(memcmp(hello, expected, HELLO_SIZE) == 0);
+}
+
 void RunProtocolTests()
 {
     printf("Protocol:\n");
@@ -61,4 +77,5 @@ void RunProtocolTests()
     RUN_TEST(TestRoundTripExtremes);
     RUN_TEST(TestBigEndianLayout);
     RUN_TEST(TestFieldValidation);
+    RUN_TEST(TestHello);
 }
