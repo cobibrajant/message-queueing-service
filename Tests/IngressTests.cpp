@@ -141,6 +141,17 @@ static void TestConfig()
     CHECK(!ConfigParse(3, badJunk, &c));
 }
 
+static void TestAcceptErrorClassification()
+{
+    CHECK(IngressAcceptErrorIsFatal(WSAENOTSOCK));
+    CHECK(IngressAcceptErrorIsFatal(WSAEINVAL));
+    CHECK(IngressAcceptErrorIsFatal(WSAEINTR));
+    CHECK(!IngressAcceptErrorIsFatal(WSAECONNRESET));
+    CHECK(!IngressAcceptErrorIsFatal(WSAEMFILE));
+    CHECK(!IngressAcceptErrorIsFatal(WSAENOBUFS));
+    CHECK(!IngressAcceptErrorIsFatal(WSAENETDOWN));
+}
+
 static void TestMessagesGoToPriorityQueues()
 {
     Fixture f;
@@ -346,6 +357,7 @@ void RunIngressTests()
         return;
     }
     RUN_TEST(TestConfig);
+    RUN_TEST(TestAcceptErrorClassification);
     RUN_TEST(TestMessagesGoToPriorityQueues);
     RUN_TEST(TestInvalidHeaderClosesConnection);
     RUN_TEST(TestDuplicateClientIdRejected);

@@ -8,6 +8,7 @@
 #include <string.h>
 
 const int CLIENT_MAP_BUCKETS = 64;
+const DWORD ACCEPT_RETRY_MS = 100;     // pauza posle prolazne greške accept-a
 
 /** Prima handshake i registruje klijenta; false ako veza pukne ili je clientId zauzet. */
 static bool Register(ClientInfo* c, SOCKET s)
@@ -154,10 +155,17 @@ static void StartClient(Ingress* in, SOCKET s)
     LeaveCriticalSection(&in->cs);
 }
 
+bool IngressAcceptErrorIsFatal(int error)
+{
+    return error == WSAENOTSOCK || error == WSAEINVAL || error == WSAEINTR || error == WSAEOPNOTSUPP ||
+           error == WSANOTINITIALISED;
+}
+
 /** Nit TS1: prihvata klijente dok IngressStop ne zatvori prihvatni socket. */
 static DWORD WINAPI AcceptThread(LPVOID param)
 {
     Ingress* in = (Ingress*)param;
+    ULONGLONG lastWarnMs = 0;
     for (;;)
     {
         SOCKET s = accept(in->listener, NULL, NULL);
@@ -166,9 +174,25 @@ static DWORD WINAPI AcceptThread(LPVOID param)
             StartClient(in, s);
             continue;
         }
-        // klijent koji odustane pre accept-a ne sme da ugasi prihvat
         int error = WSAGetLastError();      // pre WaitForSingleObject, koji sme da promeni poslednju grešku
-        if (WaitForSingleObject(in->hStopEvent, 0) == WAIT_OBJECT_0 || error != WSAECONNRESET)
+        if (WaitForSingleObject(in->hStopEvent, 0) == WAIT_OBJECT_0)
+            return 0;
+        if (IngressAcceptErrorIsFatal(error))
+        {
+            printf("Prihvatni socket vise ne radi (greska %d), novi klijenti se ne primaju\n", error);
+            return 0;
+        }
+        if (error == WSAECONNRESET)         // klijent je odustao pre accept-a
+            continue;
+
+        // npr. trenutno nema slobodnih soketa ili bafera: sačekaj pa pokušaj ponovo
+        ULONGLONG now = GetTickCount64();
+        if (lastWarnMs == 0 || now - lastWarnMs >= WARN_INTERVAL_MS)
+        {
+            lastWarnMs = now;
+            printf("accept nije uspeo (greska %d), pokusaj se ponavlja\n", error);
+        }
+        if (WaitForSingleObject(in->hStopEvent, ACCEPT_RETRY_MS) == WAIT_OBJECT_0)
             return 0;
     }
 }

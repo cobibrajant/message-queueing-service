@@ -42,5 +42,8 @@ bool IngressStart(Ingress* in, unsigned short port, Queue* queues, HANDLE hStopE
 /** Signalizira hStopEvent, zatvara sve veze, čeka kraj svih niti i oslobađa resurse (redove ne dira). */
 void IngressStop(Ingress* in);
 
+/** True ako je posle ove greške accept-a prihvatni socket neupotrebljiv; ostale greške su prolazne. */
+bool IngressAcceptErrorIsFatal(int error);
+
 /** Port na kom prihvatni socket sluša; 0 na grešku. */
 unsigned short IngressPort(const Ingress* in);
