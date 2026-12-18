@@ -24,6 +24,9 @@ static int Run(const ServiceConfig* config)
         ready++;
 
     g_hStopEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+    // handler se prijavljuje pre pokretanja niti, da Ctrl+C ni tada ne prekine proces bez gašenja
+    if (g_hStopEvent != NULL)
+        SetConsoleCtrlHandler(OnConsoleEvent, TRUE);
     HANDLE hMsgEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
 
     int exitCode = 1;
@@ -31,13 +34,11 @@ static int Run(const ServiceConfig* config)
     if (ready == NUM_PRIO && g_hStopEvent != NULL && hMsgEvent != NULL &&
         IngressStart(&ingress, config->port, queues, g_hStopEvent, hMsgEvent))
     {
-        SetConsoleCtrlHandler(OnConsoleEvent, TRUE);
         printf("Servis 1 slusa na portu %u (kapacitet reda %d). Ctrl+C za kraj.\n",
                IngressPort(&ingress), config->queueCapacity);
 
         WaitForSingleObject(g_hStopEvent, INFINITE);    // ovde kasnije radi DRR nit
         IngressStop(&ingress);
-        SetConsoleCtrlHandler(OnConsoleEvent, FALSE);
 
         printf("Primljeno poruka: %ld, neispravnih veza: %ld, odbijenih: %ld\n",
                ingress.received, ingress.invalid, ingress.busy);
@@ -49,7 +50,10 @@ static int Run(const ServiceConfig* config)
     if (hMsgEvent != NULL)
         CloseHandle(hMsgEvent);
     if (g_hStopEvent != NULL)
+    {
+        SetConsoleCtrlHandler(OnConsoleEvent, FALSE);
         CloseHandle(g_hStopEvent);
+    }
     for (int i = 0; i < ready; i++)
         QueueDestroy(&queues[i]);
     return exitCode;
