@@ -61,18 +61,21 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 - [ ] **[L+A]** Svi javni API-ji dokumentovani (kratak komentar u `.h`)
 
 ### 2. Servis 1 (pošiljalac, Računar 1) — **[L]**
-- [ ] Prihvatna nit TS1 (`listen/accept`), registracija klijenata u `HashMap<clientId, ClientInfo>`
-- [ ] Nit prijema po klijentu: `recvAll` zaglavlja → validacija (`size ∈ [1,4096]`, `priority ∈ [0,3]`) → `malloc` → `recvAll` podataka → `tEnqueue = QPC()` → `enqueue`
-- [ ] Nevalidno zaglavlje → poruka se ne prima, veza sa klijentom se zatvara
-- [ ] Backpressure: čekanje na `{semFree, hStopEvent}` kad je red pun
-- [ ] `hMsgEvent` (auto-reset) — `SetEvent` posle svakog enqueue
+- [x] Prihvatna nit TS1 (`listen/accept`), registracija klijenata u `HashMap<clientId, ClientInfo>`
+- [x] Nit prijema po klijentu: `recvAll` zaglavlja → validacija (`size ∈ [1,4096]`, `priority ∈ [0,3]`) → `malloc` → `recvAll` podataka → `tEnqueue = QPC()` → `enqueue`
+- [x] Nevalidno zaglavlje → poruka se ne prima, veza sa klijentom se zatvara
+- [x] Backpressure: čekanje na `{semFree, hStopEvent}` kad je red pun
+- [x] `hMsgEvent` (auto-reset) — `SetEvent` posle svakog enqueue
+- [x] Handshake: 4 B `clientId` → 1 B status (zauzet `clientId` se odbija)
 - [ ] DRR nit (TD) po ispravljenom krugu: `deficit` reset kad je red prazan, `ReleaseSemaphore(semFree)` posle dequeue, `send` van CS
 - [ ] `waitUs = usSince(tEnqueue)` neposredno pre `send`
 - [ ] `throttle(size)` + argument `RATE` (0 = bez ograničenja)
 - [ ] Konekcija ka Servisu 2 sa reconnect petljom (`Wait(hStopEvent, 1000)` između pokušaja)
 - [ ] `inFlight` poruka — slanje cele poruke iznova posle reconnect-a (at-least-once)
 - [ ] Argumenti komandne linije: portovi, adresa Servisa 2, `RATE`, kvantumi, kapacitet reda
+  - [x] `--port` (klijenti) i `--capacity`
 - [ ] Graceful shutdown (vidi §6)
+  - [x] Ulazni deo: Ctrl+C / Ctrl+Break, niti prijema i prihvatna nit se gase i kad čekaju, redovi se oslobađaju
 
 ### 3. Servis 2 (primalac, Računar 2) — **[A]**
 - [ ] TA: prihvat primalaca (`Connect` od A', B'), `HashMap<clientId, Receiver>`
@@ -96,7 +99,7 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 - [ ] **[L+A]** Funkcionalni test — mali broj poruka (ispravnost, redosled, ispis `p` i `wait`)
 - [ ] **[L+A]** Funkcionalni test — veliki broj poruka (~10.000), provera da nijedna poruka nije izgubljena
 - [ ] **[L]** Test: poruka veća od kvantuma (4096 B u Redu 3 → 9 krugova)
-- [ ] **[L]** Test: nevalidno zaglavlje (`size`, `priority`) zatvara vezu
+- [x] **[L]** Test: nevalidno zaglavlje (`size`, `priority`) zatvara vezu
 - [ ] **[A]** Test: nepoznat primalac (drop), spor primalac (ne blokira ostale)
 - [ ] **[L+A]** Test: prekid veze Servis 1 ↔ Servis 2, reconnect, bez gubitka poruka
 - [ ] **[L+A]** Test: zaustavljanje servisa tokom opterećenja

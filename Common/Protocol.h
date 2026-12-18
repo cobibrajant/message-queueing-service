@@ -12,3 +12,9 @@ void HeaderUnpack(const char in[HDR_SIZE], int* clientId, int* priority, int* si
 
 /** True ako je priority u [0, NUM_PRIO) i size u [1, MAX_MSG_SIZE]; proveriti pre malloc-a za podatke. */
 bool HeaderFieldsValid(int priority, int size);
+
+/** Upisuje prvu poruku posle konekcije (clientId, big-endian) u out. */
+void HelloPack(char out[HELLO_SIZE], int clientId);
+
+/** Čita clientId iz prve poruke posle konekcije. */
+int HelloUnpack(const char in[HELLO_SIZE]);
