@@ -151,11 +151,15 @@
   <ItemGroup>
     <ClInclude Include="Receiver.h" />
     <ClInclude Include="Dispatcher.h" />
+    <ClInclude Include="Intake.h" />
+    <ClInclude Include="Delivery.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Service2.cpp" />
     <ClCompile Include="Receiver.cpp" />
     <ClCompile Include="Dispatcher.cpp" />
+    <ClCompile Include="Intake.cpp" />
+    <ClCompile Include="Delivery.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -37,6 +37,12 @@ bool HashMapLookup(HashMap* map, int key, void** outValue);
 /** Uklanja ključ; true i stara vrednost u *outValue (ako nije NULL) ako je postojao. */
 bool HashMapRemove(HashMap* map, int key, void** outValue);
 
+/** Funkcija koju HashMapForEach poziva za svaki par; ne sme da menja mapu. */
+typedef void (*HashMapVisitor)(int key, void* value, void* context);
+
+/** Poziva visit za svaki par, redosledom po kofama; mapa je sve vreme zaključana. */
+void HashMapForEach(HashMap* map, HashMapVisitor visit, void* context);
+
 /** Broj ključeva u mapi. */
 int HashMapCount(HashMap* map);
 

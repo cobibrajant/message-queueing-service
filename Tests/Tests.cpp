@@ -4,6 +4,8 @@
 #include "NetUtilTests.h"
 #include "FifoQueueTests.h"
 #include "DispatcherTests.h"
+#include "MessageIoTests.h"
+#include "Service2Tests.h"
 #include "ProtocolTests.h"
 #include "TimingTests.h"
 
@@ -18,6 +20,8 @@ int main()
     RunNetUtilTests();
     RunFifoQueueTests();
     RunDispatcherTests();
+    RunMessageIoTests();
+    RunService2Tests();
     RunProtocolTests();
     RunTimingTests();
 

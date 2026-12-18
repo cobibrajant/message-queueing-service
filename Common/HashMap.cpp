@@ -119,6 +119,17 @@ bool HashMapRemove(HashMap* map, int key, void** outValue)
     return n != NULL;
 }
 
+void HashMapForEach(HashMap* map, HashMapVisitor visit, void* context)
+{
+    EnterCriticalSection(&map->cs);
+    for (int i = 0; i < map->bucketCount; i++)
+    {
+        for (HashNode* n = map->buckets[i]; n != NULL; n = n->next)
+            visit(n->key, n->value, context);
+    }
+    LeaveCriticalSection(&map->cs);
+}
+
 int HashMapCount(HashMap* map)
 {
     EnterCriticalSection(&map->cs);
