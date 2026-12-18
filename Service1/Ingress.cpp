@@ -20,9 +20,20 @@ static bool Register(ClientInfo* c, SOCKET s)
         return false;
     c->clientId = HelloUnpack(hello);
 
-    bool inserted = HashMapInsert(&in->clients, c->clientId, c);
+    // provera i upis pod istim zaključavanjem, da se zauzet clientId razlikuje od neuspelog upisa
+    HashMapLock(&in->clients);
+    bool taken = HashMapLookup(&in->clients, c->clientId, NULL);
+    bool inserted = !taken && HashMapInsert(&in->clients, c->clientId, c);
+    HashMapUnlock(&in->clients);
+
+    if (!taken && !inserted)
+    {
+        printf("Nema memorije za klijenta %d, veza se zatvara\n", c->clientId);
+        return false;
+    }
+
     char status = inserted ? HELLO_OK : HELLO_BUSY;
-    if (!inserted)
+    if (taken)
     {
         InterlockedIncrement(&in->busy);
         printf("Klijent %d je vec povezan, nova veza se odbija\n", c->clientId);
