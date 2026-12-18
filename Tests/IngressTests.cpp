@@ -139,6 +139,12 @@ static void TestConfig()
     CHECK(!ConfigParse(3, badBig, &c));
     char* badJunk[] = { name, port, junk };
     CHECK(!ConfigParse(3, badJunk, &c));
+
+    char atLimit[] = "10000", overLimit[] = "10001";
+    char* largest[] = { name, capacity, atLimit };
+    CHECK(ConfigParse(3, largest, &c) && c.queueCapacity == 10000);
+    char* tooLarge[] = { name, capacity, overLimit };
+    CHECK(!ConfigParse(3, tooLarge, &c));
 }
 
 static void TestAcceptErrorClassification()

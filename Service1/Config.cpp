@@ -6,7 +6,7 @@
 #include <string.h>
 
 const long MAX_PORT = 65535;
-const long MAX_QUEUE_CAPACITY = 1000000;
+const long MAX_QUEUE_CAPACITY = 10000;    // 4 puna reda x 4096 B = oko 160 MB
 const int DECIMAL = 10;
 const int ARGS_PER_OPTION = 2;   // --ime vrednost
 
