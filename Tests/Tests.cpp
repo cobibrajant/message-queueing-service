@@ -4,6 +4,8 @@
 #include "NetUtilTests.h"
 #include "FifoQueueTests.h"
 #include "DispatcherTests.h"
+#include "ProtocolTests.h"
+#include "TimingTests.h"
 
 int g_testsRun = 0;
 int g_testsFailed = 0;
@@ -16,6 +18,8 @@ int main()
     RunNetUtilTests();
     RunFifoQueueTests();
     RunDispatcherTests();
+    RunProtocolTests();
+    RunTimingTests();
 
     printf("\nTestova: %d, palo: %d\n", g_testsRun, g_testsFailed);
     return g_testsFailed == 0 ? 0 : 1;

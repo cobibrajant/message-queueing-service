@@ -10,4 +10,5 @@ struct Message
     int size;           /**< veličina podataka, 1..MAX_MSG_SIZE */
     char* data;         /**< podaci poruke */
     uint64_t tEnqueue;  /**< QPC neposredno pre stavljanja u red */
+    uint64_t waitUs;    /**< čekanje u redu Servisa 1; na Servisu 2 prepisano iz zaglavlja */
 };

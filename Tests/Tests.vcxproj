@@ -152,6 +152,8 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="ProtocolTests.h" />
+    <ClInclude Include="TimingTests.h" />
     <ClInclude Include="TestFramework.h" />
     <ClInclude Include="QueueTests.h" />
     <ClInclude Include="HashMapTests.h" />
@@ -160,6 +162,8 @@
     <ClInclude Include="DispatcherTests.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ProtocolTests.cpp" />
+    <ClCompile Include="TimingTests.cpp" />
     <ClCompile Include="Tests.cpp" />
     <ClCompile Include="QueueTests.cpp" />
     <ClCompile Include="HashMapTests.cpp" />

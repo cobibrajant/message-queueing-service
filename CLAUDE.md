@@ -146,7 +146,7 @@ while true:
 ## 5. Strukture podataka (bez STL-a, svaka sa testovima)
 
 ```c
-struct Message   { int clientId; int priority; int size; char* data; uint64_t tEnqueue; };
+struct Message   { int clientId; int priority; int size; char* data; uint64_t tEnqueue; uint64_t waitUs; };  // waitUs: Servis 2 ga prepisuje iz zaglavlja i šalje klijentu
 struct Queue     { Message* buffer; int capacity; int head, tail, count;   // kružni bafer
                    CRITICAL_SECTION cs; HANDLE semFree; };                  // semFree (bilo semItems)
 struct ClientInfo{ int clientId; SOCKET socket; HANDLE hThread; int active; };
@@ -330,6 +330,7 @@ Ako te korisnik zamoli za nešto iz tuđe celine, upozori ga pre nego što počn
 Cilj: da Servis 1 i Servis 2 mogu paralelno da se razvijaju čim se objave **deklaracije** (`.h`), pre implementacije.
 - `Protocol.h` (Lazar): `void HeaderPack(char out[HDR_SIZE], int clientId, int priority, int size, uint64_t waitUs);`
   `void HeaderUnpack(const char in[HDR_SIZE], int* clientId, int* priority, int* size, uint64_t* waitUs);`
+  `bool HeaderFieldsValid(int priority, int size);` — **urađeno**, kao i `Timing.h` (`QpcNow`, `QpcToUs`, `UsSince`).
 - `NetUtil.h` (Aleksa): `bool NetInit(); void NetCleanup(); bool SendAll(SOCKET s, const char* buf, int len);`
   `bool RecvAll(SOCKET s, char* buf, int len);` (false = greška ili zatvorena veza) `SOCKET NetListen(unsigned short port);`
   `SOCKET NetConnect(const char* host, unsigned short port); void NetClose(SOCKET s);` (shutdown + closesocket)
