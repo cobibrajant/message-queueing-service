@@ -152,11 +152,13 @@
     <ClInclude Include="Queue.h" />
     <ClInclude Include="HashMap.h" />
     <ClInclude Include="NetUtil.h" />
+    <ClInclude Include="FifoQueue.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Queue.cpp" />
     <ClCompile Include="HashMap.cpp" />
     <ClCompile Include="NetUtil.cpp" />
+    <ClCompile Include="FifoQueue.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

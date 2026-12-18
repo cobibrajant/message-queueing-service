@@ -149,7 +149,13 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Receiver.h" />
+    <ClInclude Include="Dispatcher.h" />
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="Service2.cpp" />
+    <ClCompile Include="Receiver.cpp" />
+    <ClCompile Include="Dispatcher.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

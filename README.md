@@ -51,7 +51,8 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 - [x] **[A]** `HashMap` — ulančavanje + `CRITICAL_SECTION`
   - [x] `insert` / `lookup` / `remove`, kolizije (+ `HashMapLock/Unlock` za atomaran lookup + upotrebu vrednosti)
   - [x] Unit testovi: duplikat ključa, nepostojeći ključ, uklanjanje, kolizije, više niti (11 testova, Debug i Release prolaze)
-- [ ] **[A]** FIFO red za Servis 2 (CS + semafor) ili reuse `Queue`
+- [x] **[A]** FIFO red za Servis 2 (CS + semafor) ili reuse `Queue`
+  - [x] `FifoQueue` = `Queue` + `semItems`: `FifoPush`/`FifoPop` sa čekanjem, timeout-om i `hStop` (9 testova)
 - [ ] **[L]** Protokol: serijalizacija zaglavlja polje po polje u `char[20]`, big-endian, `put64/get64`
   - [ ] Unit test: round-trip zaglavlja (uklj. granične vrednosti `waitUs`)
 - [x] **[A]** Mreža: `WSAStartup/Cleanup` wrapper, `sendAll`, `recvAll`, listen/connect helperi, bezbedno zatvaranje (`shutdown` + `closesocket`)
@@ -76,10 +77,11 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 ### 3. Servis 2 (primalac, Računar 2) — **[A]**
 - [ ] TA: prihvat primalaca (`Connect` od A', B'), `HashMap<clientId, Receiver>`
 - [ ] TR: `accept` od Servisa 1, `recvAll` + framing, enqueue u FIFO; na grešku/0 usred poruke odbaciti parcijalnu poruku, `closesocket`, nazad na `accept`
-- [ ] TI: dequeue iz FIFO-a, `lookup`, `enqueue` u `outQ` bez čekanja
+- [x] TI: dequeue iz FIFO-a, `lookup`, `enqueue` u `outQ` bez čekanja (`Dispatcher`, `Receiver`; 6 unit testova)
 - [ ] TK (nit po primaocu): `outQ` → `send` klijentu; na grešku ukloni klijenta iz mape, `free` preostalih, `closesocket`
-- [ ] Nepoznat `clientId` → drop + upozorenje + `dropUnknown++`
-- [ ] Pun `outQ` → drop samo za tog klijenta (`dropSlow++`)
+  - [x] `Receiver` sa `outQ`; `ReceiverDestroy` zatvara socket i oslobađa poruke zaostale u `outQ`
+- [x] Nepoznat `clientId` → drop + upozorenje + `dropUnknown++`
+- [x] Pun `outQ` → drop samo za tog klijenta (`dropSlow++`)
 - [ ] Brojači `dropUnknown` / `dropSlow` vidljivi u ispisu/logu
 - [ ] Graceful shutdown (vidi §6)
 
