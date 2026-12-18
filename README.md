@@ -53,11 +53,11 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
   - [x] Unit testovi: duplikat ključa, nepostojeći ključ, uklanjanje, kolizije, više niti (11 testova, Debug i Release prolaze)
 - [x] **[A]** FIFO red za Servis 2 (CS + semafor) ili reuse `Queue`
   - [x] `FifoQueue` = `Queue` + `semItems`: `FifoPush`/`FifoPop` sa čekanjem, timeout-om i `hStop` (9 testova)
-- [ ] **[L]** Protokol: serijalizacija zaglavlja polje po polje u `char[20]`, big-endian, `put64/get64`
-  - [ ] Unit test: round-trip zaglavlja (uklj. granične vrednosti `waitUs`)
+- [x] **[L]** Protokol: serijalizacija zaglavlja polje po polje u `char[20]`, big-endian, `put64/get64`
+  - [x] Unit test: round-trip zaglavlja (uklj. granične vrednosti `waitUs`), big-endian raspored, `HeaderFieldsValid` (4 testa)
 - [x] **[A]** Mreža: `WSAStartup/Cleanup` wrapper, `sendAll`, `recvAll`, listen/connect helperi, bezbedno zatvaranje (`shutdown` + `closesocket`)
   - [x] Testovi preko loopback-a: razmena u oba smera, fragmentisana poruka, 4 MB prenos, prekid veze usred poruke, `NetClose` odblokira `recv`, odbijena konekcija, zauzet port (9 testova)
-- [ ] **[L]** Tajming: QPC + `usSince` bez prekoračenja (`d/f*10^6 + (d%f)*10^6/f`)
+- [x] **[L]** Tajming: QPC + `usSince` bez prekoračenja (`d/f*10^6 + (d%f)*10^6/f`) (3 testa)
 - [ ] **[L+A]** Svi javni API-ji dokumentovani (kratak komentar u `.h`)
 
 ### 2. Servis 1 (pošiljalac, Računar 1) — **[L]**

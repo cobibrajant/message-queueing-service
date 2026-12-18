@@ -147,6 +147,8 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Protocol.h" />
+    <ClInclude Include="Timing.h" />
     <ClInclude Include="Constants.h" />
     <ClInclude Include="Message.h" />
     <ClInclude Include="Queue.h" />
@@ -155,6 +157,8 @@
     <ClInclude Include="FifoQueue.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Protocol.cpp" />
+    <ClCompile Include="Timing.cpp" />
     <ClCompile Include="Queue.cpp" />
     <ClCompile Include="HashMap.cpp" />
     <ClCompile Include="NetUtil.cpp" />
