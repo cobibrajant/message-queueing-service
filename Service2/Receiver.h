@@ -15,5 +15,5 @@ struct Receiver
 /** Pravi primaoca sa outQ kapaciteta outCapacity; NULL ako nema resursa ili je outCapacity <= 0. */
 Receiver* ReceiverCreate(int clientId, SOCKET socket, int outCapacity);
 
-/** Zatvara socket, oslobađa poruke zaostale u outQ i samog primaoca; NULL se ignoriše. */
+/** Zatvara socket i oslobađa outQ i primaoca (NULL se ignoriše); tek kad je uklonjen iz mape i njegova nit slanja završena. */
 void ReceiverDestroy(Receiver* r);

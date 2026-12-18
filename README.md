@@ -77,10 +77,10 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 ### 3. Servis 2 (primalac, Računar 2) — **[A]**
 - [ ] TA: prihvat primalaca (`Connect` od A', B'), `HashMap<clientId, Receiver>`
 - [ ] TR: `accept` od Servisa 1, `recvAll` + framing, enqueue u FIFO; na grešku/0 usred poruke odbaciti parcijalnu poruku, `closesocket`, nazad na `accept`
-- [x] TI: dequeue iz FIFO-a, `lookup`, `enqueue` u `outQ` bez čekanja (`Dispatcher`, `Receiver`; 6 unit testova)
+- [x] TI: dequeue iz FIFO-a, `lookup`, `enqueue` u `outQ` bez čekanja (`Dispatcher`, `Receiver`; 8 unit testova)
 - [ ] TK (nit po primaocu): `outQ` → `send` klijentu; na grešku ukloni klijenta iz mape, `free` preostalih, `closesocket`
   - [x] `Receiver` sa `outQ`; `ReceiverDestroy` zatvara socket i oslobađa poruke zaostale u `outQ`
-- [x] Nepoznat `clientId` → drop + upozorenje + `dropUnknown++`
+- [x] Nepoznat `clientId` → drop + upozorenje (najviše jedno u sekundi) + `dropUnknown++`
 - [x] Pun `outQ` → drop samo za tog klijenta (`dropSlow++`)
 - [ ] Brojači `dropUnknown` / `dropSlow` vidljivi u ispisu/logu
 - [ ] Graceful shutdown (vidi §6)

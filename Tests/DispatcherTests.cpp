@@ -190,6 +190,50 @@ static void TestRemovedReceiverBecomesUnknown()
     FixtureDestroy(&fx, 5);
 }
 
+static void TestQueueErrorIsNotSlowDrop()
+{
+    // neispravan semafor simulira grešku čekanja: broji se kao dropError, a ne kao spor primalac
+    Fixture fx;
+    REQUIRE(FixtureInit(&fx));
+    Receiver* r = AddReceiver(&fx, 1, 4);
+    REQUIRE(r != NULL);
+
+    HANDLE semFree = r->outQ.q.semFree;
+    r->outQ.q.semFree = NULL;
+    Message m = MakeMsg(1, 0);
+    CHECK(DispatchToReceiver(&fx.d, &m) == DISPATCH_ERROR);
+    r->outQ.q.semFree = semFree;
+
+    CHECK(fx.d.dropError == 1);
+    CHECK(fx.d.dropSlow == 0 && r->dropped == 0);
+    FixtureDestroy(&fx, 1);
+}
+
+static void TestUnknownWarningIsRateLimited()
+{
+    Fixture fx;
+    REQUIRE(FixtureInit(&fx));
+
+    // poslednje upozorenje je "upravo sad": nove poruke se broje, ali se ne ispisuju
+    ULONGLONG recent = GetTickCount64();
+    fx.d.lastWarnMs = recent;
+    for (int seq = 0; seq < 100; seq++)
+    {
+        Message m = MakeMsg(99, seq);
+        CHECK(DispatchToReceiver(&fx.d, &m) == DISPATCH_DROP_UNKNOWN);
+    }
+    CHECK(fx.d.dropUnknown == 100);
+    CHECK(fx.d.lastWarnMs == recent);
+
+    // interval je istekao: sledeća poruka ponovo ispisuje upozorenje
+    ULONGLONG expired = GetTickCount64() - WARN_INTERVAL_MS;
+    fx.d.lastWarnMs = expired;
+    Message m = MakeMsg(99, 100);
+    CHECK(DispatchToReceiver(&fx.d, &m) == DISPATCH_DROP_UNKNOWN);
+    CHECK(fx.d.lastWarnMs > expired);
+    FixtureDestroy(&fx, 0);
+}
+
 static void TestDispatchThread()
 {
     // TR (ovde test) puni inQ, TI je raspoređuje: 2 primaoca po 1000 poruka + 3 za nepoznatog
@@ -259,5 +303,7 @@ void RunDispatcherTests()
     RUN_TEST(TestDeliveredToRightReceiver);
     RUN_TEST(TestSlowReceiverDoesNotBlockOthers);
     RUN_TEST(TestRemovedReceiverBecomesUnknown);
+    RUN_TEST(TestQueueErrorIsNotSlowDrop);
+    RUN_TEST(TestUnknownWarningIsRateLimited);
     RUN_TEST(TestDispatchThread);
 }

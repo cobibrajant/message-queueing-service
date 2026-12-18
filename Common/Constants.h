@@ -9,4 +9,7 @@
 /** Veličina zaglavlja na žici: clientId(4) + priority(4) + size(4) + waitUs(8). */
 #define HDR_SIZE 20
 
+/** Najmanji razmak između dva ista upozorenja u ispisu servisa (ms). */
+#define WARN_INTERVAL_MS 1000
+
 static_assert(HDR_SIZE == 4 + 4 + 4 + 8, "HDR_SIZE mora da odgovara zaglavlju: 3 x int32 + uint64");
