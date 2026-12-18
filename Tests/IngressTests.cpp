@@ -167,16 +167,20 @@ static void TestMessagesGoToPriorityQueues()
     REQUIRE(s != INVALID_SOCKET);
     CHECK(status == HELLO_OK);
 
+    // posle svake poruke ceka se event: servis mora da ga signalizira posle svakog upisa, ne samo prvog
     CHECK(SendMsg(s, 7, 2, 10, 'a'));
+    CHECK(WaitForSingleObject(f.hMsg, WAIT_MS) == WAIT_OBJECT_0);
     CHECK(SendMsg(s, 7, 0, 1, 'b'));
+    CHECK(WaitForSingleObject(f.hMsg, WAIT_MS) == WAIT_OBJECT_0);
     CHECK(SendMsg(s, 7, 2, MAX_MSG_SIZE, 'c'));
+    CHECK(WaitForSingleObject(f.hMsg, WAIT_MS) == WAIT_OBJECT_0);
     CHECK(SendMsg(s, 7, NUM_PRIO - 1, 3, 'd'));
+    CHECK(WaitForSingleObject(f.hMsg, WAIT_MS) == WAIT_OBJECT_0);
 
     CHECK(WaitCount(&f.queues[2], 2));
     CHECK(WaitCount(&f.queues[0], 1));
     CHECK(WaitCount(&f.queues[NUM_PRIO - 1], 1));
     CHECK(QueueCount(&f.queues[1]) == 0);
-    CHECK(WaitForSingleObject(f.hMsg, WAIT_MS) == WAIT_OBJECT_0);
 
     CHECK(Take(&f.queues[2], 7, 10, 'a'));      // redosled unutar prioriteta
     CHECK(Take(&f.queues[2], 7, MAX_MSG_SIZE, 'c'));
