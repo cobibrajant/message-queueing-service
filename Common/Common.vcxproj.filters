@@ -30,6 +30,9 @@
     <ClInclude Include="NetUtil.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="FifoQueue.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Queue.cpp">
@@ -39,6 +42,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="NetUtil.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FifoQueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
