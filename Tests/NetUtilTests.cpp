@@ -210,6 +210,76 @@ static void TestListenPortInUse()
     NetClose(l1);
 }
 
+struct ConnectArgs
+{
+    unsigned short port;
+    HANDLE hStop;
+    SOCKET result;
+};
+
+static DWORD WINAPI ConnectThread(LPVOID p)
+{
+    ConnectArgs* a = (ConnectArgs*)p;
+    a->result = NetConnect(LOOPBACK, a->port, a->hStop);
+    return 0;
+}
+
+/** Port na kom trenutno niko ne sluša; Windows ka njemu pokušava ~2 s, pa connect traje dovoljno za prekid. */
+static unsigned short UnusedPort()
+{
+    SOCKET l = NetListen(0);
+    unsigned short port = NetLocalPort(l);
+    NetClose(l);
+    return port;
+}
+
+static void TestStopInterruptsConnect()
+{
+    HANDLE hStop = CreateEvent(NULL, TRUE, FALSE, NULL);
+    REQUIRE(hStop != NULL);
+    ConnectArgs a = { UnusedPort(), hStop, 0 };
+    HANDLE t = CreateThread(NULL, 0, ConnectThread, &a, 0, NULL);
+    REQUIRE(t != NULL);
+    CHECK(WaitForSingleObject(t, 100) == WAIT_TIMEOUT);     // povezivanje je u toku
+
+    ULONGLONG t0 = GetTickCount64();
+    SetEvent(hStop);
+    CHECK(WaitForSingleObject(t, 5000) == WAIT_OBJECT_0);
+    CHECK(GetTickCount64() - t0 < 1000);
+    CHECK(a.result == INVALID_SOCKET);
+    CloseHandle(t);
+
+    // već signaliziran stop: ne povezuje se ni kad server radi
+    SOCKET l = NetListen(0);
+    CHECK(NetConnect(LOOPBACK, NetLocalPort(l), hStop) == INVALID_SOCKET);
+    NetClose(l);
+    CloseHandle(hStop);
+}
+
+static void TestConnectTimeout()
+{
+    ULONGLONG t0 = GetTickCount64();
+    CHECK(NetConnect(LOOPBACK, UnusedPort(), NULL, 100) == INVALID_SOCKET);
+    CHECK(GetTickCount64() - t0 < 1000);
+}
+
+static void TestConnectedSocketIsBlocking()
+{
+    // posle NetConnect recv mora da čeka podatke, a ne da odmah vrati WSAEWOULDBLOCK
+    SocketPair p;
+    REQUIRE(OpenPair(&p));
+    char c = 0;
+    RecvArgs a = { p.client, &c, 1, false };
+    HANDLE t = CreateThread(NULL, 0, RecvThread, &a, 0, NULL);
+    REQUIRE(t != NULL);
+    CHECK(WaitForSingleObject(t, 100) == WAIT_TIMEOUT);
+    CHECK(SendAll(p.server, "x", 1));
+    CHECK(WaitForSingleObject(t, 5000) == WAIT_OBJECT_0);
+    CHECK(a.ok && c == 'x');
+    CloseHandle(t);
+    ClosePair(&p);
+}
+
 struct AcceptArgs
 {
     SOCKET listener;
@@ -286,6 +356,9 @@ void RunNetUtilTests()
     RUN_TEST(TestPeerClosedCleanly);
     RUN_TEST(TestCloseUnblocksRecv);
     RUN_TEST(TestConnectRefused);
+    RUN_TEST(TestStopInterruptsConnect);
+    RUN_TEST(TestConnectTimeout);
+    RUN_TEST(TestConnectedSocketIsBlocking);
     RUN_TEST(TestListenPortInUse);
     RUN_TEST(TestCloseUnblocksAccept);
     RUN_TEST(TestPeerClosedProbe);

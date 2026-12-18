@@ -333,7 +333,8 @@ Cilj: da Servis 1 i Servis 2 mogu paralelno da se razvijaju čim se objave **dek
   `bool HeaderFieldsValid(int priority, int size);` — **urađeno**, kao i `Timing.h` (`QpcNow`, `QpcToUs`, `UsSince`).
 - `NetUtil.h` (Aleksa): `bool NetInit(); void NetCleanup(); bool SendAll(SOCKET s, const char* buf, int len);`
   `bool RecvAll(SOCKET s, char* buf, int len);` (false = greška ili zatvorena veza) `SOCKET NetListen(unsigned short port);`
-  `SOCKET NetConnect(const char* host, unsigned short port); void NetClose(SOCKET s);` (shutdown + closesocket)
+  `SOCKET NetConnect(const char* host, unsigned short port, HANDLE hStop = NULL, DWORD timeoutMs = INFINITE);` (`hStop` prekida
+  povezivanje — koristiti u reconnect petlji Servisa 1) `void NetClose(SOCKET s);` (shutdown + closesocket)
 - `HashMap.h` (Aleksa): ključ `int`, vrednost `void*`; `Init/Destroy/Insert (false za duplikat)/Lookup/Remove/Count`. Dizajn
   traži da Servis 2 radi lookup + enqueue dok drži CS mape, pa mora da postoji i zaključavanje spolja (npr.
   `HashMapLock/Unlock`) ili lookup sa callback-om.

@@ -120,7 +120,40 @@ bool NetPeerClosed(SOCKET s)
     return recv(s, &c, 1, MSG_PEEK) <= 0;   // 0 = uredno zatvorena, SOCKET_ERROR = prekinuta
 }
 
-SOCKET NetConnect(const char* host, unsigned short port)
+/** Povezuje neblokirajući socket i čeka ishod, hStop ili istek vremena; posle uspeha socket je opet blokirajući. */
+static bool ConnectOrStop(SOCKET s, const sockaddr* addr, int addrLen, HANDLE hStop, DWORD timeoutMs)
+{
+    HANDLE hConnect = WSACreateEvent();
+    if (hConnect == WSA_INVALID_EVENT)
+        return false;
+
+    // blokirajući connect ka ugašenom računaru traje oko 20 s i ne može da se prekine; zato WSAEventSelect
+    bool connected = false;
+    if (WSAEventSelect(s, hConnect, FD_CONNECT) == 0 &&
+        (connect(s, addr, addrLen) == 0 || WSAGetLastError() == WSAEWOULDBLOCK))
+    {
+        // hStop je na indeksu 0, pa ima prednost
+        const DWORD MAX_WAIT_HANDLES = 2;
+        HANDLE handles[MAX_WAIT_HANDLES];
+        DWORD n = 0;
+        if (hStop != NULL)
+            handles[n++] = hStop;
+        handles[n++] = hConnect;
+
+        WSANETWORKEVENTS events;
+        connected = WaitForMultipleObjects(n, handles, FALSE, timeoutMs) == WAIT_OBJECT_0 + (n - 1) &&
+                    WSAEnumNetworkEvents(s, hConnect, &events) == 0 && events.iErrorCode[FD_CONNECT_BIT] == 0;
+    }
+
+    // SendAll i RecvAll očekuju blokirajući socket; WSAEventSelect mora da se ukine pre FIONBIO
+    u_long nonBlocking = 0;
+    if (connected)
+        connected = WSAEventSelect(s, NULL, 0) == 0 && ioctlsocket(s, FIONBIO, &nonBlocking) == 0;
+    WSACloseEvent(hConnect);
+    return connected;
+}
+
+SOCKET NetConnect(const char* host, unsigned short port, HANDLE hStop, DWORD timeoutMs)
 {
     if (host == NULL)
         return INVALID_SOCKET;
@@ -143,10 +176,12 @@ SOCKET NetConnect(const char* host, unsigned short port)
     SOCKET s = INVALID_SOCKET;
     for (addrinfo* a = list; a != NULL && s == INVALID_SOCKET; a = a->ai_next)
     {
+        if (hStop != NULL && WaitForSingleObject(hStop, 0) == WAIT_OBJECT_0)
+            break;
         s = socket(a->ai_family, a->ai_socktype, a->ai_protocol);
         if (s == INVALID_SOCKET)
             continue;
-        if (connect(s, a->ai_addr, (int)a->ai_addrlen) == SOCKET_ERROR)
+        if (!ConnectOrStop(s, a->ai_addr, (int)a->ai_addrlen, hStop, timeoutMs))
         {
             closesocket(s);
             s = INVALID_SOCKET;

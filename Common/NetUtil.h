@@ -30,8 +30,8 @@ unsigned short NetLocalPort(SOCKET s);
 /** Proverava bez čekanja da li je druga strana zatvorila vezu; ne troši pristigle podatke. */
 bool NetPeerClosed(SOCKET s);
 
-/** Povezuje se na host (IPv4 adresa ili ime) i port; INVALID_SOCKET na grešku. */
-SOCKET NetConnect(const char* host, unsigned short port);
+/** Povezuje se na host (IPv4 adresa ili ime) i port; INVALID_SOCKET na grešku, istek timeoutMs ili signaliziran hStop (može NULL; ne prekida DNS upit za ime). */
+SOCKET NetConnect(const char* host, unsigned short port, HANDLE hStop = NULL, DWORD timeoutMs = INFINITE);
 
 /** Zatvara socket (shutdown + closesocket), što odblokira recv/accept u drugoj niti; INVALID_SOCKET se ignoriše. */
 void NetClose(SOCKET s);
