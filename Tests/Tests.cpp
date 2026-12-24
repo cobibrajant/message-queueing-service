@@ -8,6 +8,7 @@
 #include "Service2Tests.h"
 #include "ProtocolTests.h"
 #include "TimingTests.h"
+#include "IngressTests.h"
 
 int g_testsRun = 0;
 int g_testsFailed = 0;
@@ -24,6 +25,7 @@ int main()
     RunService2Tests();
     RunProtocolTests();
     RunTimingTests();
+    RunIngressTests();
 
     printf("\nTestova: %d, palo: %d\n", g_testsRun, g_testsFailed);
     return g_testsFailed == 0 ? 0 : 1;

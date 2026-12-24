@@ -62,6 +62,16 @@ void HeaderUnpack(const char in[HDR_SIZE], int* clientId, int* priority, int* si
     *waitUs = Get64(in + OFF_WAIT_US);
 }
 
+void HelloPack(char out[HELLO_SIZE], int clientId)
+{
+    Put32(out, clientId);
+}
+
+int HelloUnpack(const char in[HELLO_SIZE])
+{
+    return Get32(in);
+}
+
 bool HeaderFieldsValid(int priority, int size)
 {
     return priority >= 0 && priority < NUM_PRIO && size >= 1 && size <= MAX_MSG_SIZE;

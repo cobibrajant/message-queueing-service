@@ -84,7 +84,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\Common;$(MSBuildThisFileDirectory)..\ClientLib;$(MSBuildThisFileDirectory)..\Service2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\Common;$(MSBuildThisFileDirectory)..\ClientLib;$(MSBuildThisFileDirectory)..\Service2;$(MSBuildThisFileDirectory)..\Service1;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -103,7 +103,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\Common;$(MSBuildThisFileDirectory)..\ClientLib;$(MSBuildThisFileDirectory)..\Service2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\Common;$(MSBuildThisFileDirectory)..\ClientLib;$(MSBuildThisFileDirectory)..\Service2;$(MSBuildThisFileDirectory)..\Service1;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -120,7 +120,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\Common;$(MSBuildThisFileDirectory)..\ClientLib;$(MSBuildThisFileDirectory)..\Service2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\Common;$(MSBuildThisFileDirectory)..\ClientLib;$(MSBuildThisFileDirectory)..\Service2;$(MSBuildThisFileDirectory)..\Service1;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -140,7 +140,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\Common;$(MSBuildThisFileDirectory)..\ClientLib;$(MSBuildThisFileDirectory)..\Service2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\Common;$(MSBuildThisFileDirectory)..\ClientLib;$(MSBuildThisFileDirectory)..\Service2;$(MSBuildThisFileDirectory)..\Service1;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -152,6 +152,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="IngressTests.h" />
     <ClInclude Include="ProtocolTests.h" />
     <ClInclude Include="TimingTests.h" />
     <ClInclude Include="TestFramework.h" />
@@ -165,6 +166,9 @@
     <ClInclude Include="Service2Tests.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="IngressTests.cpp" />
+    <ClCompile Include="..\Service1\Config.cpp" />
+    <ClCompile Include="..\Service1\Ingress.cpp" />
     <ClCompile Include="ProtocolTests.cpp" />
     <ClCompile Include="TimingTests.cpp" />
     <ClCompile Include="Tests.cpp" />
