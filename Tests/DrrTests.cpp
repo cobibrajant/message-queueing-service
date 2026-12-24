@@ -2,6 +2,8 @@
 
 #include "Drr.h"
 #include "TestFramework.h"
+#include "Throttle.h"
+#include "Timing.h"
 
 #include <stdlib.h>
 
@@ -142,6 +144,36 @@ static void TestEmitCanStopRound()
     Teardown(&f);
 }
 
+static void TestThrottleDelay()
+{
+    // 50 000 B/s: 500 B traje 10 ms
+    CHECK(ThrottleDelayMs(50000, 500, 0) == 10);
+    CHECK(ThrottleDelayMs(50000, 500, 4) == 6);
+    CHECK(ThrottleDelayMs(50000, 500, 10) == 0);
+    CHECK(ThrottleDelayMs(50000, 500, 1000) == 0);
+}
+
+static void TestThrottleLimitsRate()
+{
+    HANDLE hStop = CreateEvent(NULL, TRUE, FALSE, NULL);
+    Throttle t;
+    ThrottleInit(&t, 10000);
+
+    // 20 x 100 B uz 10 000 B/s = 200 ms; donja granica sa zazorom za rezoluciju tajmera
+    uint64_t start = QpcNow();
+    for (int i = 0; i < 20; i++)
+        CHECK(ThrottleWait(&t, 100, hStop));
+    uint64_t elapsedUs = UsSince(start);
+    CHECK(elapsedUs >= 150000);
+
+    // gašenje prekida i dugo čekanje
+    SetEvent(hStop);
+    start = QpcNow();
+    CHECK(!ThrottleWait(&t, MAX_MSG_SIZE * 1000, hStop));
+    CHECK(UsSince(start) < 1000000);
+    CloseHandle(hStop);
+}
+
 void RunDrrTests()
 {
     printf("DRR (Servis 1):\n");
@@ -149,4 +181,7 @@ void RunDrrTests()
     RUN_TEST(TestMessageBiggerThanQuantum);
     RUN_TEST(TestDeficitKeptOnlyWhileQueueHasMessage);
     RUN_TEST(TestEmitCanStopRound);
+    printf("Throttle:\n");
+    RUN_TEST(TestThrottleDelay);
+    RUN_TEST(TestThrottleLimitsRate);
 }

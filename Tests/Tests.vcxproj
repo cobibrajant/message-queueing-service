@@ -167,6 +167,7 @@
     <ClInclude Include="Service2Tests.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Service1\Throttle.cpp" />
     <ClCompile Include="..\Service1\Drr.cpp" />
     <ClCompile Include="DrrTests.cpp" />
     <ClCompile Include="IngressTests.cpp" />

@@ -15,6 +15,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Throttle.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Drr.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -26,6 +29,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Throttle.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Drr.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

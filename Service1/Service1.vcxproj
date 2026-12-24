@@ -149,11 +149,13 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Throttle.h" />
     <ClInclude Include="Drr.h" />
     <ClInclude Include="Config.h" />
     <ClInclude Include="Ingress.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Throttle.cpp" />
     <ClCompile Include="Drr.cpp" />
     <ClCompile Include="Config.cpp" />
     <ClCompile Include="Ingress.cpp" />

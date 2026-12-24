@@ -56,6 +56,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Service1\Throttle.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\Service1\Drr.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
