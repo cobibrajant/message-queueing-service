@@ -50,13 +50,14 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
   - [x] Unit testovi: prazan red, pun red, wrap-around, redosled (FIFO), više niti (11 testova, Debug i Release prolaze)
 - [x] **[A]** `HashMap` — ulančavanje + `CRITICAL_SECTION`
   - [x] `insert` / `lookup` / `remove`, kolizije (+ `HashMapLock/Unlock` za atomaran lookup + upotrebu vrednosti)
-  - [x] Unit testovi: duplikat ključa, nepostojeći ključ, uklanjanje, kolizije, više niti (11 testova, Debug i Release prolaze)
+  - [x] Unit testovi: duplikat ključa, nepostojeći ključ, uklanjanje, kolizije, obilazak (`HashMapForEach`), više niti (12 testova, Debug i Release prolaze)
 - [x] **[A]** FIFO red za Servis 2 (CS + semafor) ili reuse `Queue`
   - [x] `FifoQueue` = `Queue` + `semItems`: `FifoPush`/`FifoPop` sa čekanjem, timeout-om i `hStop` (9 testova)
 - [x] **[L]** Protokol: serijalizacija zaglavlja polje po polje u `char[20]`, big-endian, `put64/get64`
   - [x] Unit test: round-trip zaglavlja (uklj. granične vrednosti `waitUs`), big-endian raspored, `HeaderFieldsValid` (4 testa)
 - [x] **[A]** Mreža: `WSAStartup/Cleanup` wrapper, `sendAll`, `recvAll`, listen/connect helperi, bezbedno zatvaranje (`shutdown` + `closesocket`)
-  - [x] Testovi preko loopback-a: razmena u oba smera, fragmentisana poruka, 4 MB prenos, prekid veze usred poruke, `NetClose` odblokira `recv`, odbijena konekcija, zauzet port (9 testova)
+  - [x] Testovi preko loopback-a: razmena u oba smera, fragmentisana poruka, 4 MB prenos, prekid veze usred poruke, `NetClose` odblokira `recv`, odbijena konekcija, zauzet port, `NetAccept`, `NetPeerClosed`, prekid i timeout za `NetConnect` (14 testova)
+  - [x] `MessageIo`: `MessageSend` / `MessageRecv` — slanje i prijem cele poruke sa proverom zaglavlja (4 testa); zajedničko za Servis 2, klijente i Servis 1
 - [x] **[L]** Tajming: QPC + `usSince` bez prekoračenja (`d/f*10^6 + (d%f)*10^6/f`) (3 testa)
 - [ ] **[L+A]** Svi javni API-ji dokumentovani (kratak komentar u `.h`)
 
@@ -79,14 +80,15 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 
 ### 3. Servis 2 (primalac, Računar 2) — **[A]**
 - [ ] TA: prihvat primalaca (`Connect` od A', B'), `HashMap<clientId, Receiver>`
-- [ ] TR: `accept` od Servisa 1, `recvAll` + framing, enqueue u FIFO; na grešku/0 usred poruke odbaciti parcijalnu poruku, `closesocket`, nazad na `accept`
+- [x] TR: `accept` od Servisa 1, `recvAll` + framing, enqueue u FIFO; na grešku/0 usred poruke odbaciti parcijalnu poruku, `closesocket`, nazad na `accept` (`Intake`)
 - [x] TI: dequeue iz FIFO-a, `lookup`, `enqueue` u `outQ` bez čekanja (`Dispatcher`, `Receiver`; 8 unit testova)
-- [ ] TK (nit po primaocu): `outQ` → `send` klijentu; na grešku ukloni klijenta iz mape, `free` preostalih, `closesocket`
+- [x] TK (nit po primaocu): `outQ` → `send` klijentu; na grešku ukloni klijenta iz mape, `free` preostalih, `closesocket` (`Delivery`)
   - [x] `Receiver` sa `outQ`; `ReceiverDestroy` zatvara socket i oslobađa poruke zaostale u `outQ`
 - [x] Nepoznat `clientId` → drop + upozorenje (najviše jedno u sekundi) + `dropUnknown++`
 - [x] Pun `outQ` → drop samo za tog klijenta (`dropSlow++`)
 - [ ] Brojači `dropUnknown` / `dropSlow` vidljivi u ispisu/logu
 - [ ] Graceful shutdown (vidi §6)
+  - [x] Gašenje niti TR, TI i TK i dok čekaju u `accept`/`recv`/`send` ili na pun red (9 testova preko loopback-a, bez curenja handle-ova i memorije)
 
 ### 4. Klijenti — **[A]**
 - [ ] `Connect(int clientId)` u `ClientLib`
@@ -100,7 +102,7 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 - [ ] **[L+A]** Funkcionalni test — veliki broj poruka (~10.000), provera da nijedna poruka nije izgubljena
 - [ ] **[L]** Test: poruka veća od kvantuma (4096 B u Redu 3 → 9 krugova)
 - [x] **[L]** Test: nevalidno zaglavlje (`size`, `priority`) zatvara vezu
-- [ ] **[A]** Test: nepoznat primalac (drop), spor primalac (ne blokira ostale)
+- [x] **[A]** Test: nepoznat primalac (drop), spor primalac (ne blokira ostale)
 - [ ] **[L+A]** Test: prekid veze Servis 1 ↔ Servis 2, reconnect, bez gubitka poruka
 - [ ] **[L+A]** Test: zaustavljanje servisa tokom opterećenja
 - [ ] **[L+A]** **Stress test 1** — prosečno kašnjenje po prioritetu kad su svi redovi puni (4 klijenta × 500 B, kapacitet 100, `RATE = 50 000 B/s`, 60 s, prvih 10 s se odbacuje)

@@ -39,6 +39,9 @@
     <ClInclude Include="FifoQueue.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="MessageIo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Protocol.cpp">
@@ -57,6 +60,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="FifoQueue.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="MessageIo.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

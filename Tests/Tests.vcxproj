@@ -161,6 +161,9 @@
     <ClInclude Include="NetUtilTests.h" />
     <ClInclude Include="FifoQueueTests.h" />
     <ClInclude Include="DispatcherTests.h" />
+    <ClInclude Include="TestSockets.h" />
+    <ClInclude Include="MessageIoTests.h" />
+    <ClInclude Include="Service2Tests.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="IngressTests.cpp" />
@@ -174,6 +177,11 @@
     <ClCompile Include="NetUtilTests.cpp" />
     <ClCompile Include="FifoQueueTests.cpp" />
     <ClCompile Include="DispatcherTests.cpp" />
+    <ClCompile Include="TestSockets.cpp" />
+    <ClCompile Include="MessageIoTests.cpp" />
+    <ClCompile Include="Service2Tests.cpp" />
+    <ClCompile Include="..\Service2\Intake.cpp" />
+    <ClCompile Include="..\Service2\Delivery.cpp" />
     <ClCompile Include="..\Service2\Receiver.cpp" />
     <ClCompile Include="..\Service2\Dispatcher.cpp" />
   </ItemGroup>

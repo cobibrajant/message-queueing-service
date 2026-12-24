@@ -1,52 +1,11 @@
 #include "NetUtilTests.h"
 #include "TestFramework.h"
-#include "NetUtil.h"
+#include "TestSockets.h"
 
 #include <stdlib.h>
 #include <string.h>
 
 // ---------------------------------------------------------------- pomoćne funkcije
-
-static const char* LOOPBACK = "127.0.0.1";
-
-/** Port na kom socket sluša (NetListen(0) bira slobodan port). */
-static unsigned short LocalPort(SOCKET s)
-{
-    sockaddr_in addr;
-    int len = sizeof(addr);
-    if (getsockname(s, (sockaddr*)&addr, &len) == SOCKET_ERROR)
-        return 0;
-    return ntohs(addr.sin_port);
-}
-
-/** Par povezanih soketa preko loopback-a: client (NetConnect) i server (accept). */
-struct SocketPair
-{
-    SOCKET listener;
-    SOCKET client;
-    SOCKET server;
-};
-
-static bool OpenPair(SocketPair* p)
-{
-    p->client = p->server = INVALID_SOCKET;
-    p->listener = NetListen(0);
-    if (p->listener == INVALID_SOCKET)
-        return false;
-    p->client = NetConnect(LOOPBACK, LocalPort(p->listener));
-    if (p->client == INVALID_SOCKET)
-        return false;
-    p->server = accept(p->listener, NULL, NULL);
-    return p->server != INVALID_SOCKET;
-}
-
-static void ClosePair(SocketPair* p)
-{
-    NetClose(p->client);
-    NetClose(p->server);
-    NetClose(p->listener);
-    p->client = p->server = p->listener = INVALID_SOCKET;
-}
 
 /** Bajt na poziciji i u test podacima (ponavlja se na 251, pa se pomeranje u toku lako primeti). */
 static char Pattern(int i)
@@ -233,7 +192,7 @@ static void TestConnectRefused()
     // port na kom niko ne sluša: NetConnect vraća INVALID_SOCKET (Windows ponavlja SYN, traje ~2 s)
     SOCKET l = NetListen(0);
     REQUIRE(l != INVALID_SOCKET);
-    unsigned short port = LocalPort(l);
+    unsigned short port = NetLocalPort(l);
     NetClose(l);
     CHECK(port != 0);
     SOCKET s = NetConnect(LOOPBACK, port);
@@ -245,10 +204,136 @@ static void TestListenPortInUse()
 {
     SOCKET l1 = NetListen(0);
     REQUIRE(l1 != INVALID_SOCKET);
-    SOCKET l2 = NetListen(LocalPort(l1));   // isti port je zauzet
+    SOCKET l2 = NetListen(NetLocalPort(l1));   // isti port je zauzet
     CHECK(l2 == INVALID_SOCKET);
     NetClose(l2);
     NetClose(l1);
+}
+
+struct ConnectArgs
+{
+    unsigned short port;
+    HANDLE hStop;
+    SOCKET result;
+};
+
+static DWORD WINAPI ConnectThread(LPVOID p)
+{
+    ConnectArgs* a = (ConnectArgs*)p;
+    a->result = NetConnect(LOOPBACK, a->port, a->hStop);
+    return 0;
+}
+
+/** Port na kom trenutno niko ne sluša; Windows ka njemu pokušava ~2 s, pa connect traje dovoljno za prekid. */
+static unsigned short UnusedPort()
+{
+    SOCKET l = NetListen(0);
+    unsigned short port = NetLocalPort(l);
+    NetClose(l);
+    return port;
+}
+
+static void TestStopInterruptsConnect()
+{
+    HANDLE hStop = CreateEvent(NULL, TRUE, FALSE, NULL);
+    REQUIRE(hStop != NULL);
+    ConnectArgs a = { UnusedPort(), hStop, 0 };
+    HANDLE t = CreateThread(NULL, 0, ConnectThread, &a, 0, NULL);
+    REQUIRE(t != NULL);
+    CHECK(WaitForSingleObject(t, 100) == WAIT_TIMEOUT);     // povezivanje je u toku
+
+    ULONGLONG t0 = GetTickCount64();
+    SetEvent(hStop);
+    CHECK(WaitForSingleObject(t, 5000) == WAIT_OBJECT_0);
+    CHECK(GetTickCount64() - t0 < 1000);
+    CHECK(a.result == INVALID_SOCKET);
+    CloseHandle(t);
+
+    // već signaliziran stop: ne povezuje se ni kad server radi
+    SOCKET l = NetListen(0);
+    CHECK(NetConnect(LOOPBACK, NetLocalPort(l), hStop) == INVALID_SOCKET);
+    NetClose(l);
+    CloseHandle(hStop);
+}
+
+static void TestConnectTimeout()
+{
+    ULONGLONG t0 = GetTickCount64();
+    CHECK(NetConnect(LOOPBACK, UnusedPort(), NULL, 100) == INVALID_SOCKET);
+    CHECK(GetTickCount64() - t0 < 1000);
+}
+
+static void TestConnectedSocketIsBlocking()
+{
+    // posle NetConnect recv mora da čeka podatke, a ne da odmah vrati WSAEWOULDBLOCK
+    SocketPair p;
+    REQUIRE(OpenPair(&p));
+    char c = 0;
+    RecvArgs a = { p.client, &c, 1, false };
+    HANDLE t = CreateThread(NULL, 0, RecvThread, &a, 0, NULL);
+    REQUIRE(t != NULL);
+    CHECK(WaitForSingleObject(t, 100) == WAIT_TIMEOUT);
+    CHECK(SendAll(p.server, "x", 1));
+    CHECK(WaitForSingleObject(t, 5000) == WAIT_OBJECT_0);
+    CHECK(a.ok && c == 'x');
+    CloseHandle(t);
+    ClosePair(&p);
+}
+
+struct AcceptArgs
+{
+    SOCKET listener;
+    HANDLE hStop;
+    SOCKET result;
+};
+
+static DWORD WINAPI AcceptThread(LPVOID p)
+{
+    AcceptArgs* a = (AcceptArgs*)p;
+    a->result = NetAccept(a->listener, a->hStop);
+    return 0;
+}
+
+static void TestCloseUnblocksAccept()
+{
+    HANDLE hStop = CreateEvent(NULL, TRUE, FALSE, NULL);
+    AcceptArgs a = { NetListen(0), hStop, 0 };
+    REQUIRE(hStop != NULL && a.listener != INVALID_SOCKET);
+    HANDLE t = CreateThread(NULL, 0, AcceptThread, &a, 0, NULL);
+    REQUIRE(t != NULL);
+    CHECK(WaitForSingleObject(t, 50) == WAIT_TIMEOUT);  // čeka klijenta
+
+    SetEvent(hStop);
+    NetClose(a.listener);
+    CHECK(WaitForSingleObject(t, 5000) == WAIT_OBJECT_0);
+    CHECK(a.result == INVALID_SOCKET);
+    CloseHandle(t);
+    CloseHandle(hStop);
+}
+
+static void TestPeerClosedProbe()
+{
+    SocketPair p;
+    REQUIRE(OpenPair(&p));
+    CHECK(!NetPeerClosed(p.server));        // otvorena veza bez podataka
+
+    char c = 'x';
+    CHECK(SendAll(p.client, &c, 1));
+    CHECK(!NetPeerClosed(p.server));
+    c = 0;
+    CHECK(RecvAll(p.server, &c, 1) && c == 'x');    // provera nije potrošila podatak
+
+    NetClose(p.client);
+    p.client = INVALID_SOCKET;
+    bool closed = false;
+    for (int i = 0; i < 500 && !closed; i++)
+    {
+        closed = NetPeerClosed(p.server);
+        if (!closed)
+            Sleep(1);
+    }
+    CHECK(closed);
+    ClosePair(&p);
 }
 
 // ---------------------------------------------------------------- pokretanje
@@ -271,6 +356,11 @@ void RunNetUtilTests()
     RUN_TEST(TestPeerClosedCleanly);
     RUN_TEST(TestCloseUnblocksRecv);
     RUN_TEST(TestConnectRefused);
+    RUN_TEST(TestStopInterruptsConnect);
+    RUN_TEST(TestConnectTimeout);
+    RUN_TEST(TestConnectedSocketIsBlocking);
     RUN_TEST(TestListenPortInUse);
+    RUN_TEST(TestCloseUnblocksAccept);
+    RUN_TEST(TestPeerClosedProbe);
     NetCleanup();
 }

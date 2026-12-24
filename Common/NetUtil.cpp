@@ -76,7 +76,84 @@ SOCKET NetListen(unsigned short port)
     return s;
 }
 
-SOCKET NetConnect(const char* host, unsigned short port)
+SOCKET NetAccept(SOCKET listener, HANDLE hStop)
+{
+    const DWORD ACCEPT_RETRY_MS = 100;
+    for (;;)
+    {
+        SOCKET s = accept(listener, NULL, NULL);
+        if (s != INVALID_SOCKET)
+            return s;
+
+        int err = WSAGetLastError();    // pre WaitForSingleObject, koji sme da promeni poslednju grešku
+        if (err == WSAENOTSOCK || err == WSAEINVAL || err == WSAEINTR || err == WSAEOPNOTSUPP || err == WSANOTINITIALISED)
+            return INVALID_SOCKET;      // listener je zatvoren ili neupotrebljiv
+
+        // prolazna greška (klijent je odustao, trenutno nema resursa): kratka pauza pa novi pokušaj
+        if (WaitForSingleObject(hStop, ACCEPT_RETRY_MS) == WAIT_OBJECT_0)
+            return INVALID_SOCKET;
+    }
+}
+
+unsigned short NetLocalPort(SOCKET s)
+{
+    sockaddr_in addr;
+    int len = sizeof(addr);
+    if (getsockname(s, (sockaddr*)&addr, &len) == SOCKET_ERROR)
+        return 0;
+    return ntohs(addr.sin_port);
+}
+
+bool NetPeerClosed(SOCKET s)
+{
+    fd_set readable;
+    FD_ZERO(&readable);
+    FD_SET(s, &readable);
+    timeval noWait = { 0, 0 };
+    int ready = select(0, &readable, NULL, NULL, &noWait);
+    if (ready == 0)
+        return false;       // nema ni podataka ni zatvaranja
+    if (ready == SOCKET_ERROR)
+        return true;
+
+    char c;
+    return recv(s, &c, 1, MSG_PEEK) <= 0;   // 0 = uredno zatvorena, SOCKET_ERROR = prekinuta
+}
+
+/** Povezuje neblokirajući socket i čeka ishod, hStop ili istek vremena; posle uspeha socket je opet blokirajući. */
+static bool ConnectOrStop(SOCKET s, const sockaddr* addr, int addrLen, HANDLE hStop, DWORD timeoutMs)
+{
+    HANDLE hConnect = WSACreateEvent();
+    if (hConnect == WSA_INVALID_EVENT)
+        return false;
+
+    // blokirajući connect ka ugašenom računaru traje oko 20 s i ne može da se prekine; zato WSAEventSelect
+    bool connected = false;
+    if (WSAEventSelect(s, hConnect, FD_CONNECT) == 0 &&
+        (connect(s, addr, addrLen) == 0 || WSAGetLastError() == WSAEWOULDBLOCK))
+    {
+        // hStop je na indeksu 0, pa ima prednost
+        const DWORD MAX_WAIT_HANDLES = 2;
+        HANDLE handles[MAX_WAIT_HANDLES];
+        DWORD n = 0;
+        if (hStop != NULL)
+            handles[n++] = hStop;
+        handles[n++] = hConnect;
+
+        WSANETWORKEVENTS events;
+        connected = WaitForMultipleObjects(n, handles, FALSE, timeoutMs) == WAIT_OBJECT_0 + (n - 1) &&
+                    WSAEnumNetworkEvents(s, hConnect, &events) == 0 && events.iErrorCode[FD_CONNECT_BIT] == 0;
+    }
+
+    // SendAll i RecvAll očekuju blokirajući socket; WSAEventSelect mora da se ukine pre FIONBIO
+    u_long nonBlocking = 0;
+    if (connected)
+        connected = WSAEventSelect(s, NULL, 0) == 0 && ioctlsocket(s, FIONBIO, &nonBlocking) == 0;
+    WSACloseEvent(hConnect);
+    return connected;
+}
+
+SOCKET NetConnect(const char* host, unsigned short port, HANDLE hStop, DWORD timeoutMs)
 {
     if (host == NULL)
         return INVALID_SOCKET;
@@ -99,10 +176,12 @@ SOCKET NetConnect(const char* host, unsigned short port)
     SOCKET s = INVALID_SOCKET;
     for (addrinfo* a = list; a != NULL && s == INVALID_SOCKET; a = a->ai_next)
     {
+        if (hStop != NULL && WaitForSingleObject(hStop, 0) == WAIT_OBJECT_0)
+            break;
         s = socket(a->ai_family, a->ai_socktype, a->ai_protocol);
         if (s == INVALID_SOCKET)
             continue;
-        if (connect(s, a->ai_addr, (int)a->ai_addrlen) == SOCKET_ERROR)
+        if (!ConnectOrStop(s, a->ai_addr, (int)a->ai_addrlen, hStop, timeoutMs))
         {
             closesocket(s);
             s = INVALID_SOCKET;
