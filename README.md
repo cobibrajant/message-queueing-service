@@ -68,15 +68,16 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 - [x] Backpressure: čekanje na `{semFree, hStopEvent}` kad je red pun
 - [x] `hMsgEvent` (auto-reset) — `SetEvent` posle svakog enqueue
 - [x] Handshake: 4 B `clientId` → 1 B status (zauzet `clientId` se odbija)
-- [ ] DRR nit (TD) po ispravljenom krugu: `deficit` reset kad je red prazan, `ReleaseSemaphore(semFree)` posle dequeue, `send` van CS
-- [ ] `waitUs = usSince(tEnqueue)` neposredno pre `send`
-- [ ] `throttle(size)` + argument `RATE` (0 = bez ograničenja)
-- [ ] Konekcija ka Servisu 2 sa reconnect petljom (`Wait(hStopEvent, 1000)` između pokušaja)
-- [ ] `inFlight` poruka — slanje cele poruke iznova posle reconnect-a (at-least-once)
-- [ ] Argumenti komandne linije: portovi, adresa Servisa 2, `RATE`, kvantumi, kapacitet reda
-  - [x] `--port` (klijenti) i `--capacity`
-- [ ] Graceful shutdown (vidi §6)
+- [x] DRR nit (TD) po ispravljenom krugu: `deficit` reset kad je red prazan, `ReleaseSemaphore(semFree)` posle dequeue, `send` van CS
+- [x] `waitUs = usSince(tEnqueue)` neposredno pre `send`
+- [x] `throttle(size)` + argument `RATE` (0 = bez ograničenja)
+- [x] Konekcija ka Servisu 2 sa reconnect petljom (`Wait(hStopEvent, 1000)` između pokušaja)
+- [x] `inFlight` poruka — slanje cele poruke iznova posle reconnect-a (at-least-once); zatvorena veza se proverava i pre slanja (`NetPeerClosed`)
+- [x] Argumenti komandne linije: portovi, adresa Servisa 2, `RATE`, kvantumi, kapacitet reda
+  - [x] `--port` (klijenti), `--capacity`, `--s2-host`, `--s2-port`, `--quanta a,b,c,d`, `--rate`
+- [x] Graceful shutdown (vidi §6; UMDH i perf counter provera su zasebne stavke)
   - [x] Ulazni deo: Ctrl+C / Ctrl+Break, niti prijema i prihvatna nit se gase i kad čekaju, redovi se oslobađaju
+  - [x] DRR nit se gasi i dok se povezuje i dok je `send` blokiran
 
 ### 3. Servis 2 (primalac, Računar 2) — **[A]**
 - [ ] TA: prihvat primalaca (`Connect` od A', B'), `HashMap<clientId, Receiver>`
@@ -100,10 +101,11 @@ Oznake: **[L]** Lazar, **[A]** Aleksa, **[L+A]** zajedno (podela posla je u `CLA
 ### 5. Testiranje
 - [ ] **[L+A]** Funkcionalni test — mali broj poruka (ispravnost, redosled, ispis `p` i `wait`)
 - [ ] **[L+A]** Funkcionalni test — veliki broj poruka (~10.000), provera da nijedna poruka nije izgubljena
-- [ ] **[L]** Test: poruka veća od kvantuma (4096 B u Redu 3 → 9 krugova)
+- [x] **[L]** Test: poruka veća od kvantuma (4096 B u Redu 3 → 9 krugova)
 - [x] **[L]** Test: nevalidno zaglavlje (`size`, `priority`) zatvara vezu
 - [x] **[A]** Test: nepoznat primalac (drop), spor primalac (ne blokira ostale)
 - [ ] **[L+A]** Test: prekid veze Servis 1 ↔ Servis 2, reconnect, bez gubitka poruka
+  - [x] **[L]** Strana Servisa 1 preko loopback-a: reconnect i čekanje dok Servis 2 nije dostupan (bez prekida usred prenosa pod opterećenjem)
 - [ ] **[L+A]** Test: zaustavljanje servisa tokom opterećenja
 - [ ] **[L+A]** **Stress test 1** — prosečno kašnjenje po prioritetu kad su svi redovi puni (4 klijenta × 500 B, kapacitet 100, `RATE = 50 000 B/s`, 60 s, prvih 10 s se odbacuje)
 - [ ] **[L+A]** **Stress test 2** — uticaj veličine kvantuma (K1 4000/2000/1000/500, K2 4×1000, K3 8000/500/500/500, K4 = K1 sa porukama 100–4096 B)

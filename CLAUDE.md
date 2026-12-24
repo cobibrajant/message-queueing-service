@@ -116,6 +116,8 @@ while true:
 - Vezu **uvek uspostavlja Servis 1** (DRR nit): `connect` u petlji pri pokretanju i posle prekida; između pokušaja
   `WaitForSingleObject(hStopEvent, 1000)` da gašenje radi i tokom čekanja.
 - Prekid se otkriva kad `sendAll` vrati `SOCKET_ERROR` → `closesocket`, novi socket, petlja povezivanja.
+- Servis 2 ništa ne šalje Servisu 1, pa DRR nit pre svakog slanja proverava `NetPeerClosed` i tako ranije otkriva prekid.
+  Poruke koje su već u TCP baferu kad veza pukne mogu da se izgube (nema aplikativne potvrde) — navesti u dokumentaciji.
 - Dok veze nema DRR ne skida poruke → redovi se pune → backpressure ka klijentima. **Poruke se ne gube.**
 - Poruka u slanju se čuva u `Scheduler.inFlight` (ne oslobađa se); posle reconnect-a **šalje se prva, cela, od prvog
   bajta zaglavlja**. Semantika **at-least-once** — duplikati su mogući i ne filtriraju se.
@@ -255,7 +257,8 @@ docs/          dokumentacija (pdf/docx/ppt), dizajn, results/, umdh/
    20 B header + data).
 3. **REŠENO**: Servis 1 proverava da `clientId` iz zaglavlja odgovara konekciji; ako ne, zatvara vezu.
 4. **REŠENO**: duplikat `Connect` sa istim `clientId` — novi se odbija (`HELLO_BUSY`).
-5. Portovi: Servis 2 ima **dva** prihvatna socketa (TA za klijente, TR za Servis 1).
+5. Portovi: Servis 2 ima **dva** prihvatna socketa (TA za klijente, TR za Servis 1). Port za Servis 1 (TR):
+   `DEFAULT_SERVICE2_PORT` = 5200 (Servis 1 ga menja sa `--s2-port`, adresu sa `--s2-host`); port za TA još nije određen.
 6. Kapacitet redova Servisa 1 je `DEFAULT_QUEUE_CAPACITY` = 100 (`--capacity`); `outQ` primaoca ~64 još nije određen.
    Podrazumevani port Servisa 1 za klijente: `DEFAULT_SERVICE1_PORT` = 5100 (`--port`).
 
