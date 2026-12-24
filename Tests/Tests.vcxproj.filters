@@ -15,6 +15,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="DrrTests.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="IngressTests.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -53,6 +56,12 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Service1\Drr.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DrrTests.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="IngressTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
