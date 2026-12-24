@@ -24,6 +24,9 @@
 /** Podrazumevani port na kom Servis 1 prima klijente. */
 #define DEFAULT_SERVICE1_PORT 5100
 
+/** Podrazumevani port na kom Servis 2 prima Servis 1. */
+#define DEFAULT_SERVICE2_PORT 5200
+
 /** Podrazumevani kapacitet reda po prioritetu (broj poruka). */
 #define DEFAULT_QUEUE_CAPACITY 100
 

@@ -152,6 +152,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="SchedulerTests.h" />
     <ClInclude Include="DrrTests.h" />
     <ClInclude Include="IngressTests.h" />
     <ClInclude Include="ProtocolTests.h" />
@@ -167,6 +168,8 @@
     <ClInclude Include="Service2Tests.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Service1\Scheduler.cpp" />
+    <ClCompile Include="SchedulerTests.cpp" />
     <ClCompile Include="..\Service1\Throttle.cpp" />
     <ClCompile Include="..\Service1\Drr.cpp" />
     <ClCompile Include="DrrTests.cpp" />

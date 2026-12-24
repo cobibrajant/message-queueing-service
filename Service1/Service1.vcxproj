@@ -149,12 +149,14 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Scheduler.h" />
     <ClInclude Include="Throttle.h" />
     <ClInclude Include="Drr.h" />
     <ClInclude Include="Config.h" />
     <ClInclude Include="Ingress.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Scheduler.cpp" />
     <ClCompile Include="Throttle.cpp" />
     <ClCompile Include="Drr.cpp" />
     <ClCompile Include="Config.cpp" />

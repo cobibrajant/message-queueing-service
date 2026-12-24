@@ -10,6 +10,7 @@
 #include "TimingTests.h"
 #include "IngressTests.h"
 #include "DrrTests.h"
+#include "SchedulerTests.h"
 
 int g_testsRun = 0;
 int g_testsFailed = 0;
@@ -28,6 +29,7 @@ int main()
     RunTimingTests();
     RunIngressTests();
     RunDrrTests();
+    RunSchedulerTests();
 
     printf("\nTestova: %d, palo: %d\n", g_testsRun, g_testsFailed);
     return g_testsFailed == 0 ? 0 : 1;
