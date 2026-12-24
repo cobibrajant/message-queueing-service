@@ -145,6 +145,21 @@ static void TestConfig()
     CHECK(ConfigParse(3, largest, &c) && c.queueCapacity == 10000);
     char* tooLarge[] = { name, capacity, overLimit };
     CHECK(!ConfigParse(3, tooLarge, &c));
+
+    char host[] = "--s2-host", s2[] = "--s2-port", quanta[] = "--quanta", rate[] = "--rate";
+    char pc2[] = "racunar2", p2[] = "7000", q[] = "1000,1000,500,250", bps[] = "50000";
+    CHECK(ConfigParse(1, none, &c) && c.s2Port == DEFAULT_SERVICE2_PORT && c.rateBps == 0 && c.quantum[0] == 4000 && c.quantum[3] == 500);
+    char* link[] = { name, host, pc2, s2, p2, quanta, q, rate, bps };
+    CHECK(ConfigParse(9, link, &c) && strcmp(c.s2Host, "racunar2") == 0 && c.s2Port == 7000 && c.rateBps == 50000);
+    CHECK(c.quantum[0] == 1000 && c.quantum[1] == 1000 && c.quantum[2] == 500 && c.quantum[3] == 250);
+
+    char three[] = "1,2,3", five[] = "1,2,3,4,5", zeroQuantum[] = "1,0,3,4", gap[] = "1,,3,4";
+    char* bad[] = { three, five, zeroQuantum, gap };
+    for (char* text : bad)
+    {
+        char* args[] = { name, quanta, text };
+        CHECK(!ConfigParse(3, args, &c));
+    }
 }
 
 static void TestAcceptErrorClassification()
